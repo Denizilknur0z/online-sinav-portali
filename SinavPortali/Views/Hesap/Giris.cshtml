@@ -1,0 +1,35 @@
+@model GirisViewModel
+@{
+    ViewData["Title"] = "Yönetici Girişi";
+}
+
+<div class="row justify-content-center mt-5">
+    <div class="col-md-4">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <h4 class="card-title mb-3">Yönetici Girişi</h4>
+
+                <form asp-action="Giris" method="post">
+                    @* Model dışındaki genel hatalar (ör. şifre yanlış) burada görünür *@
+                    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+                    <div class="mb-3">
+                        <label asp-for="KullaniciAdi" class="form-label"></label>
+                        <input asp-for="KullaniciAdi" class="form-control" autofocus />
+                        <span asp-validation-for="KullaniciAdi" class="text-danger"></span>
+                    </div>
+                    <div class="mb-3">
+                        <label asp-for="Sifre" class="form-label"></label>
+                        <input asp-for="Sifre" class="form-control" />
+                        <span asp-validation-for="Sifre" class="text-danger"></span>
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100">Giriş Yap</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

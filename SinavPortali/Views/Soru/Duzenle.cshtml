@@ -1,0 +1,13 @@
+@model SoruViewModel
+@{
+    ViewData["Title"] = "Soru Düzenle";
+}
+
+<h3 class="mb-3">Soru Düzenle <small class="text-muted">- @Model.SinavBaslik</small></h3>
+<div class="card col-lg-7"><div class="card-body">
+    <partial name="_SoruForm" model="Model" />
+</div></div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

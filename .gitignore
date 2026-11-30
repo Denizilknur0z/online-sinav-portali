@@ -1,0 +1,9 @@
+bin/
+obj/
+.vs/
+*.user
+appsettings.Development.json
+.DS_Store
+*.zip
+STUDY_GUIDE.md
+ORAL_EXAM.md

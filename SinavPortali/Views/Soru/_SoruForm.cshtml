@@ -1,0 +1,50 @@
+@model SoruViewModel
+
+@* Ekle ve Düzenle sayfalarının ortak formu *@
+<form asp-action="@ViewContext.RouteData.Values["action"]" method="post">
+    <input type="hidden" asp-for="Id" />
+    <input type="hidden" asp-for="SinavId" />
+    <input type="hidden" asp-for="SinavBaslik" />
+
+    <div class="mb-3">
+        <label asp-for="Metin" class="form-label"></label>
+        <textarea asp-for="Metin" class="form-control" rows="3"></textarea>
+        <span asp-validation-for="Metin" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="SecenekA" class="form-label"></label>
+        <input asp-for="SecenekA" class="form-control" />
+        <span asp-validation-for="SecenekA" class="text-danger"></span>
+    </div>
+    <div class="mb-3">
+        <label asp-for="SecenekB" class="form-label"></label>
+        <input asp-for="SecenekB" class="form-control" />
+        <span asp-validation-for="SecenekB" class="text-danger"></span>
+    </div>
+    <div class="mb-3">
+        <label asp-for="SecenekC" class="form-label"></label>
+        <input asp-for="SecenekC" class="form-control" />
+        <span asp-validation-for="SecenekC" class="text-danger"></span>
+    </div>
+    <div class="mb-3">
+        <label asp-for="SecenekD" class="form-label"></label>
+        <input asp-for="SecenekD" class="form-control" />
+        <span asp-validation-for="SecenekD" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="DogruSecenek" class="form-label"></label>
+        <select asp-for="DogruSecenek" class="form-select">
+            <option value="">Seçiniz</option>
+            <option value="A">A</option>
+            <option value="B">B</option>
+            <option value="C">C</option>
+            <option value="D">D</option>
+        </select>
+        <span asp-validation-for="DogruSecenek" class="text-danger"></span>
+    </div>
+
+    <button type="submit" class="btn btn-primary">Kaydet</button>
+    <a class="btn btn-outline-secondary" asp-action="Index" asp-route-id="@Model.SinavId">Vazgeç</a>
+</form>

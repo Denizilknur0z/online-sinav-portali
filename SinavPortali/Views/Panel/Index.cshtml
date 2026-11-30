@@ -1,0 +1,65 @@
+@model DashboardViewModel
+@{
+    ViewData["Title"] = "Kontrol Paneli";
+}
+
+<h3 class="mb-4">Kontrol Paneli</h3>
+
+<div class="row mb-4">
+    <div class="col-md-3">
+        <div class="card border shadow-sm"><div class="card-body">
+            <div>Toplam Sınav</div><h2 class="text-primary">@Model.ToplamSinav</h2>
+        </div></div>
+    </div>
+    <div class="col-md-3">
+        <div class="card border shadow-sm"><div class="card-body">
+            <div>Aktif Sınav</div><h2 class="text-success">@Model.AktifSinav</h2>
+        </div></div>
+    </div>
+    <div class="col-md-3">
+        <div class="card border shadow-sm"><div class="card-body">
+            <div>Pasif Sınav</div><h2 class="text-secondary">@Model.PasifSinav</h2>
+        </div></div>
+    </div>
+    <div class="col-md-3">
+        <div class="card border shadow-sm"><div class="card-body">
+            <div>Toplam Soru</div><h2 class="text-dark">@Model.ToplamSoru</h2>
+        </div></div>
+    </div>
+</div>
+
+<div class="card border shadow-sm">
+    <div class="card-header bg-white">Son Eklenen Sınavlar</div>
+    <div class="card-body p-0">
+        <table class="table mb-0">
+            <thead>
+                <tr><th>Başlık</th><th>Süre</th><th>Soru</th><th>Durum</th><th></th></tr>
+            </thead>
+            <tbody>
+                @foreach (var sinav in Model.SonSinavlar)
+                {
+                    <tr>
+                        <td>@sinav.Baslik</td>
+                        <td>@sinav.SureDakika dk</td>
+                        <td>@sinav.Sorular.Count</td>
+                        <td>
+                            @if (sinav.AktifMi)
+                            {
+                                <span class="badge bg-success">Aktif</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-secondary">Pasif</span>
+                            }
+                        </td>
+                        <td><a class="btn btn-sm btn-outline-primary" asp-controller="Soru" asp-action="Index" asp-route-id="@sinav.Id">Sorular</a></td>
+                    </tr>
+                }
+                @if (Model.SonSinavlar.Count == 0)
+                {
+                    <tr><td colspan="5" class="text-center text-muted">Henüz sınav yok.</td></tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

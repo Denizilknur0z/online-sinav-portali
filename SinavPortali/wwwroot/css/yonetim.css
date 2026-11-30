@@ -1,0 +1,40 @@
+/* Renk paleti: taş beyazı tonları */
+:root {
+    --menu-renk: #ebe8e1;      /* sol menü: koyu taş beyazı */
+    --sayfa-renk: #f8f6f2;     /* sayfa zemini: açık taş beyazı */
+    --cizgi-renk: #d9d4c9;
+}
+
+body {
+    background-color: var(--sayfa-renk);
+}
+
+/* Sol menünün genişliği, yüksekliği ve rengi */
+.sol-menu {
+    width: 220px;
+    min-height: 100vh;
+    background-color: var(--menu-renk);
+    border-right: 1px solid var(--cizgi-renk);
+}
+
+.sol-menu .nav-link:hover {
+    background-color: #dfdbd2;
+    border-radius: 6px;
+}
+
+/* Aktif sayfanın menüdeki görünümü */
+.sol-menu .nav-link.active {
+    background-color: #fff;
+    border-radius: 6px;
+    font-weight: bold;
+    color: #0d6efd !important;
+}
+
+/* Aktif/Pasif butonu tıklanabilir görünsün */
+.durum-butonu {
+    cursor: pointer;
+    min-width: 70px;
+}
+.durum-butonu:hover {
+    box-shadow: 0 0 0 3px rgba(13, 110, 253, 0.25);
+}

@@ -1,0 +1,13 @@
+@model SinavViewModel
+@{
+    ViewData["Title"] = "Sınav Düzenle";
+}
+
+<h3 class="mb-3">Sınav Düzenle</h3>
+<div class="card col-lg-7"><div class="card-body">
+    <partial name="_SinavForm" model="Model" />
+</div></div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
