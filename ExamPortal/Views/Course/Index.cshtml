@@ -4,7 +4,7 @@
     bool isAdmin = User.IsInRole("Admin");
 }
 
-<div class="d-flex justify-content-between mb-3">
+<div class="page-header">
     <h2>@(isAdmin ? "Dersler" : "Derslerim")</h2>
     @if (isAdmin)
     {

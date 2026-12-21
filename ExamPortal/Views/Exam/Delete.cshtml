@@ -3,7 +3,7 @@
     ViewData["Title"] = "Sınavı Sil";
     bool hasAttempts = ViewBag.HasAttempts == true;
 }
-<h2 class="mb-3">Sınavı Sil</h2>
+<h2>Sınavı Sil</h2>
 @if (hasAttempts)
 {
     <div class="alert alert-warning col-lg-7"><strong>@Model.Title</strong> sınavına öğrenci girdiği için silinemez. Sonuçlar korunur; sınavı yayından kaldırabilirsiniz.</div>

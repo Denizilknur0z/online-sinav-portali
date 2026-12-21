@@ -1,11 +1,26 @@
 @model TakeExamViewModel
 @{
     ViewData["Title"] = Model.Title;
+    int total = Model.Questions.Count;
+    int answered = Model.Questions.Count(q => q.Selected != null);
 }
 
-<div class="d-flex justify-content-between align-items-center mb-3">
-    <h2>@Model.Title</h2>
-    <span class="badge bg-danger fs-6" id="timer"></span>
+<div class="exam-bar">
+    <div class="d-flex justify-content-between align-items-center mb-2">
+        <h2 class="h5 mb-0 me-2">@Model.Title</h2>
+        <span class="exam-timer" id="timer"></span>
+    </div>
+    <div class="d-flex align-items-center gap-2 mb-2">
+        <div class="progress flex-grow-1" style="height: 8px;"><div id="progressBar" class="progress-bar" style="width: @(total == 0 ? 0 : answered * 100 / total)%"></div></div>
+        <span class="small text-muted text-nowrap"><span id="answeredCount">@answered</span> / @total cevaplandı</span>
+    </div>
+    <div class="q-nav">
+        @{ int n = 1; }
+        @foreach (var question in Model.Questions)
+        {
+            <a href="#q@(question.Id)" id="nav-@question.Id" class="@(question.Selected != null ? "answered" : "")">@(n++)</a>
+        }
+    </div>
 </div>
 
 <form asp-action="Submit" asp-route-id="@Model.AttemptId" method="post" id="examForm"
@@ -16,7 +31,7 @@
     @{ int number = 1; }
     @foreach (var question in Model.Questions)
     {
-        <div class="card shadow-sm mb-3">
+        <div class="card question-card mb-3" id="q@(question.Id)">
             <div class="card-body">
                 <div class="fw-bold mb-2">@(number++). @question.Text <span class="badge bg-secondary">@question.Points puan</span></div>
                 @{ int position = 0; }
@@ -26,14 +41,14 @@
                     <div class="form-check">
                         <input class="form-check-input answer-option" type="radio" name="answers[@question.Id]" id="q@(question.Id)@option.Letter"
                                value="@option.Letter" data-question="@question.Id" checked="@(question.Selected == option.Letter)" />
-                        <label class="form-check-label" for="q@(question.Id)@option.Letter">@label) @option.Text</label>
+                        <label class="form-check-label d-block" for="q@(question.Id)@option.Letter">@label) @option.Text</label>
                     </div>
                 }
-                <div id="status-@question.Id" class="small"></div>
+                <div id="status-@question.Id" class="small mt-1"></div>
             </div>
         </div>
     }
-    <button type="submit" class="btn btn-primary" onclick="return confirm('Sınavı bitirmek istiyor musunuz?');">Sınavı Bitir</button>
+    <button type="submit" class="btn btn-primary mb-4" onclick="return confirm('Sınavı bitirmek istiyor musunuz?');">Sınavı Bitir</button>
 </form>
 
 @section Scripts {

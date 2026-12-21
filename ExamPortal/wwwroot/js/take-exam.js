@@ -1,4 +1,4 @@
-// Exam screen: countdown timer + automatic saving of answers with AJAX
+// Exam screen: countdown timer, progress bar, question navigation and automatic saving of answers with AJAX
 // Texts come from data attributes of #examForm
 var form = $("#examForm");
 var remaining = parseInt(form.data("remaining"));
@@ -7,7 +7,8 @@ var token = $("#antiForgery input[name='__RequestVerificationToken']").val();
 
 function tick() {
     var m = Math.floor(remaining / 60), s = remaining % 60;
-    $("#timer").text(form.data("timer-label") + " " + m + ":" + (s < 10 ? "0" : "") + s);
+    $("#timer").text(form.data("timer-label") + " " + m + ":" + (s < 10 ? "0" : "") + s)
+        .toggleClass("timer-low", remaining <= 60);   // last minute: red
     if (remaining <= 0) { form.submit(); return; }
     remaining--;
     setTimeout(tick, 1000);
@@ -24,10 +25,22 @@ $(".answer-option").on("change", function () {
         type: "POST",
         data: { attemptId: attemptId, questionId: radio.data("question"), option: radio.val() },
         headers: { "RequestVerificationToken": token },
-        success: function () { status.text(form.data("saved")).attr("class", "small text-success"); },
+        success: function () {
+            status.text(form.data("saved")).attr("class", "small text-success");
+            $("#nav-" + radio.data("question")).addClass("answered");
+            updateProgress();
+        },
         error: function (xhr) {
             var message = xhr.responseJSON && xhr.responseJSON.message ? xhr.responseJSON.message : form.data("failed");
             status.text(message).attr("class", "small text-danger");
         }
     });
 });
+
+// Progress bar and counter follow the number of answered questions
+function updateProgress() {
+    var total = $(".question-card").length;
+    var answered = $(".q-nav a.answered").length;
+    $("#answeredCount").text(answered);
+    $("#progressBar").css("width", (total === 0 ? 0 : answered * 100 / total) + "%");
+}

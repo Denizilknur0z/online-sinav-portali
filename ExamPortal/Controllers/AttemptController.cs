@@ -170,7 +170,7 @@ namespace ExamPortal.Controllers
             var exam = _examRepository.GetById(attempt.ExamId);
 
             // Form answers (for any that were not autosaved) are accepted only before the deadline (5 s tolerance)
-            if (DateTime.UtcNow <= attempt.DeadlineAt.AddSeconds(5))
+            if (Request.HasFormContentType && DateTime.UtcNow <= attempt.DeadlineAt.AddSeconds(5))
             {
                 foreach (var question in exam.Questions)
                 {

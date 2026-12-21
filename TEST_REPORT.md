@@ -55,13 +55,22 @@
 ## Seed verisi Türkçeye çevrildi
 Ders, sınav, soru ve kullanıcı adları kullanıcının gördüğü veri olduğu için Türkçe (İnternet Programcılığı I, Veritabanı ve Ağlar, Ayşe Yılmaz...). Kullanıcı adları `ayse`, `mehmet`, `zeynep`, `can`. Değişiklikten sonra 158 kontrolün 158'i yeniden geçti.
 
+## Arayüz yenileme (ortak tasarım dili)
+Backend değişmedi; eski 158 kontrol yeniden 158/158 geçti.
+| Alan | Doğrulananlar (tarayıcıda) |
+|---|---|
+| Rol panelleri | Öğrenci: kenar menü, 4 sayı kartı, durum rozetli sınav kartları; Öğretmen: kenar menü ve 5 sayı kartı; canlı bildirim yeni panelde çalışıyor |
+| Sınav ekranı | Sayaç geri sayıyor; 2 cevapta ilerleme çubuğu %40 ve "2 / 5"; numaralı gezgin cevaplananları boyuyor; gezgine tıklayınca ilgili soruya gidiyor; çubuk kaydırınca tepede kalıyor ve soruyu örtmüyor |
+| Duyarlılık | 1280, 820 (tablet) ve 390 px (telefon) genişlikte sayfa yatay kaymıyor; telefonda "Menü" düğmesi menüyü açıyor; geniş sınav tablosu kendi içinde kayıyor |
+| Bulunan hata | Gövdesiz POST ile sınav gönderimi 500 veriyordu (`Request.Form` içerik tipi yok); `HasFormContentType` kontrolü eklendi, 302 döndüğü ve bildirimin geldiği doğrulandı |
+
 ## Notlar
 - "Pasif kullanıcının oturumu düşer" kontrolü, girişten 1 saniye geçmeden yapılırsa aralıklı başarısız oluyordu: Identity oturum damgası doğrulaması saniye hassasiyetindedir. 2 saniye beklenince her denemede geçti; gerçek kullanımda sorun yok.
 - Test betiği geliştirme sırasında 3 kez kendi hatalarımdan başarısız oldu (token değişkeni ezilmesi, sqlcmd `-I` bayrağı). Uygulama hatası olarak 2 gerçek hata bulundu ve düzeltildi: öğrenci sınav listesi sorgusu 500 veriyordu (`Include` / `Select` sırası); ekran metinleri kaynak dosyasından okunamıyordu (`ResourcesPath`).
 
 ## Test edilmeyenler
 - Windows, Visual Studio 2022, LocalDB (Mac'te yapılamadı; okulda denenmeli).
-- Telefon/tablet görünümü denenmedi: gömülü tarayıcıda pencere daraltılamadı, gerçek cihazda da bakılmadı (yalnızca dar ekran CSS kuralı var).
+- Telefon/tablet görünümü yalnızca Orca gömülü tarayıcısının cihaz emülasyonuyla denendi (390 ve 820 px); gerçek cihazda bakılmadı.
 - Tarayıcı olarak yalnızca Orca'nın gömülü tarayıcısı kullanıldı.
 - Yönetici (Admin) canlı bildirim almaz; bildirim yalnızca dersin öğretmenine gider. Başka bir öğretmenin paneline gitmediği ayrıca denenmedi.
 - "Şifremi unuttum" (e-postayla sıfırlama) yok; yalnızca oturum açıkken şifre değiştirilebilir.

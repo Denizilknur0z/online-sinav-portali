@@ -16,6 +16,14 @@ Kod (sınıf, metot, değişken, yorum) İngilizcedir. Kullanıcının gördüğ
 
 Her kullanıcı profil menüsünden şifresini değiştirebilir. Kendi kendine kayıt olan herkes `Student` olur. `Admin` ve `Teacher` hesabını yalnızca yönetici açar.
 
+## Arayüz
+
+Ortak tasarım dili `wwwroot/css/site.css` dosyasındadır (taş beyazı palet, düz kartlar, tek tablo/buton stili; gradient, animasyon ve süs ikonu yok). Bootstrap 5 korunur.
+- Her rolün kendi paneli ve kenar menüsü vardır: Yönetici (kullanıcı, ders, sınav), Öğretmen (kendi ders ve sınavları), Öğrenci (sayılar ve sınav kartları).
+- Sınav durumları her ekranda aynı renktedir: Açık (mavi), Devam ediyor (turuncu), Yaklaşıyor (turkuaz), Tamamlandı (yeşil), Kapandı (gri).
+- Sınav ekranında kalan süre sayacı (son dakika kırmızı), ilerleme çubuğu, numaralı soru gezgini ve sabit üst çubuk vardır.
+- Telefonda kenar menü "Menü" düğmesiyle açılır, tablolar kendi içinde kayar.
+
 ## Sınav akışı
 
 1. Öğretmen sınav oluşturur (taslak), soru ekler, derse kayıtlı öğrencilere atar ve yayına alır.

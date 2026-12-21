@@ -1,24 +1,27 @@
 @model DashboardViewModel
 @{
     ViewData["Title"] = "Kontrol Paneli";
+    bool isAdmin = User.IsInRole("Admin");
 }
 
-<h2 class="mb-4">Kontrol Paneli</h2>
+<div class="page-header"><h2>@(isAdmin ? "Yönetici Paneli" : "Öğretmen Paneli")</h2></div>
 
-<div class="row">
-    @if (User.IsInRole("Admin"))
+<div class="row g-3 mb-4">
+    @if (isAdmin)
     {
-        <div class="col-md-4 mb-3"><div class="card shadow-sm"><div class="card-body"><div class="text-muted">Etkin kullanıcı</div><div class="display-6 text-warning">@Model.ActiveUserCount</div></div></div></div>
+        <div class="col-6 col-lg-4"><div class="card stat-card stat-neutral"><div class="card-body"><div class="stat-label">Etkin kullanıcı</div><div class="stat-value">@Model.ActiveUserCount</div></div></div></div>
     }
-    <div class="col-md-4 mb-3"><div class="card shadow-sm"><div class="card-body"><div class="text-muted">Etkin ders</div><div class="display-6 text-primary">@Model.CourseCount</div></div></div></div>
-    <div class="col-md-4 mb-3"><div class="card shadow-sm"><div class="card-body"><div class="text-muted">Toplam sınav</div><div class="display-6 text-info">@Model.ExamCount</div></div></div></div>
-    <div class="col-md-4 mb-3"><div class="card shadow-sm"><div class="card-body"><div class="text-muted">Yayındaki sınav</div><div class="display-6 text-success">@Model.ActiveExamCount</div></div></div></div>
-    <div class="col-md-4 mb-3"><div class="card shadow-sm"><div class="card-body"><div class="text-muted">Tamamlanan sınav girişi</div><div class="display-6 text-danger">@Model.CompletedAttemptCount</div></div></div></div>
-    <div class="col-md-4 mb-3"><div class="card shadow-sm"><div class="card-body"><div class="text-muted">Ortalama başarı</div><div class="display-6">%@Model.AverageScorePercent</div></div></div></div>
+    <div class="col-6 col-lg-4"><div class="card stat-card stat-primary"><div class="card-body"><div class="stat-label">Etkin ders</div><div class="stat-value">@Model.CourseCount</div></div></div></div>
+    <div class="col-6 col-lg-4"><div class="card stat-card stat-info"><div class="card-body"><div class="stat-label">Toplam sınav</div><div class="stat-value">@Model.ExamCount</div></div></div></div>
+    <div class="col-6 col-lg-4"><div class="card stat-card stat-success"><div class="card-body"><div class="stat-label">Yayındaki sınav</div><div class="stat-value">@Model.ActiveExamCount</div></div></div></div>
+    <div class="col-6 col-lg-4"><div class="card stat-card stat-warning"><div class="card-body"><div class="stat-label">Tamamlanan sınav girişi</div><div class="stat-value">@Model.CompletedAttemptCount</div></div></div></div>
+    <div class="col-6 col-lg-4"><div class="card stat-card stat-neutral"><div class="card-body"><div class="stat-label">Ortalama başarı</div><div class="stat-value">%@Model.AverageScorePercent</div></div></div></div>
 </div>
 
-<h5 class="mt-3">Canlı Bildirimler</h5>
-<div id="liveResults" data-template="{student} &quot;{exam}&quot; sınavını bitirdi: {score} / {total}"><div class="text-muted small">Bir öğrenci sınavı bitirince burada anında görünür.</div></div>
+<div class="card"><div class="card-body">
+    <h5 class="mb-3">Canlı bildirimler</h5>
+    <div id="liveResults" data-template="{student} &quot;{exam}&quot; sınavını bitirdi: {score} / {total}"><div class="text-muted small">Bir öğrenci sınavı bitirince burada anında görünür.</div></div>
+</div></div>
 
 @section Scripts {
     <script src="~/js/signalr.min.js"></script>
