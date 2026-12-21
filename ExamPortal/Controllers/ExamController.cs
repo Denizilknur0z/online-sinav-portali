@@ -30,12 +30,12 @@ namespace ExamPortal.Controllers
             _mapper = mapper;
         }
 
-        public IActionResult Index(string search)
+        public IActionResult Index(string search, int page = 1)
         {
             string teacherId = User.IsInRole("Teacher") ? _userManager.GetUserId(User) : null;
             ViewBag.Search = search;
-            var exams = _mapper.Map<List<ExamListItemViewModel>>(_examRepository.GetList(teacherId, search));
-            return View(exams);
+            var paged = _examRepository.GetList(teacherId, search, page);
+            return View(paged.WithItems(_mapper.Map<List<ExamListItemViewModel>>(paged.Items)));
         }
 
         [Authorize(Roles = "Teacher")]
@@ -217,7 +217,7 @@ namespace ExamPortal.Controllers
 
         private List<SelectListItem> GetCourses()
         {
-            return _courseRepository.GetList(_userManager.GetUserId(User)).Where(c => !c.IsArchived)
+            return _courseRepository.GetActiveByTeacher(_userManager.GetUserId(User))
                 .Select(c => new SelectListItem(c.Code + " - " + c.Name, c.Id.ToString())).ToList();
         }
 

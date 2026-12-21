@@ -12,5 +12,18 @@ namespace ExamPortal.Models
         public string OptionD { get; set; }
         public string CorrectOption { get; set; }   // A/B/C/D
         public int Points { get; set; }
+
+        // Text of an option by its letter (A/B/C/D); used to show answers by text instead of by letter
+        public string GetOptionText(string letter)
+        {
+            switch (letter)
+            {
+                case "A": return OptionA;
+                case "B": return OptionB;
+                case "C": return OptionC;
+                case "D": return OptionD;
+                default: return null;
+            }
+        }
     }
 }

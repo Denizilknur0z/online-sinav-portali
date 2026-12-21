@@ -44,6 +44,9 @@ namespace ExamPortal.ViewModels
         [Range(0, 100, ErrorMessage = "Error_PassScoreRange")]
         public int PassScore { get; set; }
 
+        [Display(Name = "Field_ShuffleOptions")]
+        public bool ShuffleOptions { get; set; }
+
         [Display(Name = "Field_ShowCorrect")]
         public bool ShowCorrectAnswers { get; set; }
 

@@ -27,11 +27,11 @@ namespace ExamPortal.Controllers
             _mapper = mapper;
         }
 
-        public IActionResult Index(string search)
+        public IActionResult Index(string search, int page = 1)
         {
             string teacherId = User.IsInRole("Teacher") ? _userManager.GetUserId(User) : null;
             ViewBag.Search = search;
-            return View(_courseRepository.GetList(teacherId, search));
+            return View(_courseRepository.GetList(teacherId, search, page));
         }
 
         [Authorize(Roles = "Admin")]

@@ -3,7 +3,9 @@
 **Ortam:** macOS, .NET SDK 7.0.410, SQL Server 2022 (Docker), `http://localhost:5109`
 **Yöntem:** Her turda temiz veritabanı (seed ile) açıldı. HTTP davranışı `curl` ile, arayüz Orca gömülü tarayıcısı ile denendi. Süre aşımı için kontrol amaçlı veritabanındaki `DeadlineAt` değeri geçmişe çekildi.
 
-**Sonuç:** 96 kontrolün 95'i betikte geçti; 1'i (pasif kullanıcının oturumunun düşmesi) aralıklı görünüyordu, ayrıca elle denenip doğrulandı (aşağıdaki notlara bakın).
+**Aşama 2 (sayfalama + şık karıştırma):** eski 96 kontrol yeniden çalıştırıldı (96/96 geçti), ayrıca 30 yeni kontrolün 29'u ilk çalıştırmada geçti; 1'i hatalı beklentiydi (admin listede olmadığı için 14 yerine 13 kullanıcı), gerçek sayı veritabanından doğrulandı.
+
+**Sonuç (Aşama 1):** 96 kontrolün 95'i betikte geçti; 1'i (pasif kullanıcının oturumunun düşmesi) aralıklı görünüyordu, ayrıca elle denenip doğrulandı (aşağıdaki notlara bakın).
 
 | Alan | Doğrulananlar |
 |---|---|
@@ -23,6 +25,15 @@
 | Seed | 6 kullanıcı, 2 ders, 5 sınav, 25 soru, 6 örnek sonuç; ikinci açılışta çoğalmaz |
 | Tarayıcı | Öğretmen sınav listesi, öğrenci paneli, sınava başlama, şık seçince "Kaydedildi", sayaç geri sayımı, yenileme sonrası cevap ve süre korunması, SignalR: öğrenci bitirince dersin öğretmeninin panelinde bildirim göründü |
 
+## Aşama 2 doğrulamaları
+| Alan | Doğrulananlar |
+|---|---|
+| Sayfalama (sınav, kullanıcı, ders) | 17 sınav: 1. sayfa 10, 2. sayfa 7; `page=99` son sayfaya, `page=0` ve `-5` ilk sayfaya düzeltilir, `page=abc` hata vermez; toplam kayıt sayısı gösterilir; arama sayfalamayla birlikte çalışır (Paging araması 12 kayıt, 2 sayfa); tek sayfalık listede çubuk görünmez; sınav formundaki ders seçimi sayfalanmaz |
+| Kullanıcı listesi AJAX | Sayfa 2 yalnızca tablo parçası döner; rol filtresi pager bağlantılarında korunur; tarayıcıda "2"ye tıklayınca sayfa yenilenmeden 3 satır geldi; arama ("extra") 8 satır |
+| Ders listesi | 14 ders: 10 + 4 |
+| Şık karıştırma | Sınav ekranında her soruda A–D birer kez; aynı öğrenci için sıra yenilemede aynı; iki öğrenci farklı sıra görür; etiketler pozisyona göre A) B) C) D); sayfada doğru cevap yok; asıl harfe göre puanlama (tüm doğrular işaretlenince 100/100); sonuç ekranı harf yerine şık metni gösterir; form kutusu kaydedilir ve düzenlemede işaretli gelir; tarayıcıda "C) new" seçilince "Kaydedildi", yenilenince aynı şık işaretli kaldı (saklanan değer B) |
+| Migration | Mevcut verili veritabanına `AddShuffleOptions` uygulandı; veri korundu, yeni sütun eklendi |
+
 ## Notlar
 - "Pasif kullanıcının oturumu düşer" kontrolü, girişten 1 saniye geçmeden yapılırsa aralıklı başarısız oluyordu: Identity oturum damgası doğrulaması saniye hassasiyetindedir. 2 saniye beklenince her denemede geçti; gerçek kullanımda sorun yok.
 - Test betiği geliştirme sırasında 3 kez kendi hatalarımdan başarısız oldu (token değişkeni ezilmesi, sqlcmd `-I` bayrağı). Uygulama hatası olarak 2 gerçek hata bulundu ve düzeltildi: öğrenci sınav listesi sorgusu 500 veriyordu (`Include` / `Select` sırası); ekran metinleri kaynak dosyasından okunamıyordu (`ResourcesPath`).
@@ -32,4 +43,6 @@
 - Telefon/tablet görünümü gerçek cihazda denenmedi (yalnızca dar ekran CSS kuralı var).
 - Tarayıcı olarak yalnızca Orca'nın gömülü tarayıcısı kullanıldı.
 - Yönetici (Admin) canlı bildirim almaz; bildirim yalnızca dersin öğretmenine gider. Başka bir öğretmenin paneline gitmediği ayrıca denenmedi.
+- Sonuç sayfasındaki öğrenci listeleri (katılan/devam eden/katılmayan) sayfalanmadı.
+- Ders ve sınav listelerinin sayfalama çubuğu tarayıcıda yalnızca kullanıcı listesinde görüldü; diğerleri HTTP ile denendi.
 - Form ekranlarının (Ekle/Düzenle) görünüşü incelenmedi, yalnızca HTTP düzeyinde denendi.

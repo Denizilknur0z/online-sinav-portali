@@ -85,4 +85,5 @@
   <data name="ExamType_Final" xml:space="preserve"><value>Final</value></data>
   <data name="ExamType_Quiz" xml:space="preserve"><value>Quiz</value></data>
   <data name="ExamType_Other" xml:space="preserve"><value>Diğer</value></data>
+  <data name="Field_ShuffleOptions" xml:space="preserve"><value>Şıkları öğrenci başına karıştır</value></data>
 </root>

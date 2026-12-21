@@ -1,4 +1,4 @@
-@model List<ExamListItemViewModel>
+@model PagedList<ExamListItemViewModel>
 @{
     ViewData["Title"] = "Sınavlar";
     bool isTeacher = User.IsInRole("Teacher");
@@ -17,7 +17,7 @@
     <div class="col-auto"><button class="btn btn-outline-primary">Ara</button></div>
 </form>
 
-@if (!Model.Any())
+@if (!Model.Items.Any())
 {
     <div class="alert alert-secondary">Sınav bulunamadı.</div>
 }
@@ -29,7 +29,7 @@ else
             <tr><th>Sınav</th><th>Tür</th><th>Zaman aralığı</th><th>Süre</th><th>Soru / Puan</th><th>Yayın</th><th>Sonuçlar</th><th></th></tr>
         </thead>
         <tbody>
-        @foreach (var exam in Model)
+        @foreach (var exam in Model.Items)
         {
             <tr>
                 <td>@exam.Title<div class="small text-muted">@exam.CourseName</div></td>
@@ -74,6 +74,7 @@ else
         </tbody>
     </table>
     </div>
+    <partial name="_Pager" model="(Model.Page, Model.TotalPages, Model.TotalCount)" />
 }
 
 @section Scripts {

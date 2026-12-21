@@ -14,7 +14,7 @@ namespace ExamPortal.Repositories
         }
 
         // if teacherId is set, only exams of that teacher's courses are returned
-        public List<Exam> GetList(string teacherId = null, string search = null)
+        public PagedList<Exam> GetList(string teacherId = null, string search = null, int page = 1)
         {
             var query = _context.Exams.Include(e => e.Course).Include(e => e.Questions).AsQueryable();
             if (teacherId != null)
@@ -25,7 +25,7 @@ namespace ExamPortal.Repositories
             {
                 query = query.Where(e => e.Title.Contains(search) || e.Course.Name.Contains(search));
             }
-            return query.OrderByDescending(e => e.Id).ToList();
+            return PagedList<Exam>.Create(query.OrderByDescending(e => e.Id), page);
         }
 
         // Published exams assigned to the student

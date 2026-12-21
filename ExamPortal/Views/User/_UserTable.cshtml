@@ -1,6 +1,6 @@
-@model List<(ExamPortal.Models.ApplicationUser User, string Role)>
+@model PagedList<(ExamPortal.Models.ApplicationUser User, string Role)>
 
-@if (!Model.Any())
+@if (!Model.Items.Any())
 {
     <div class="alert alert-secondary">Kullanıcı bulunamadı.</div>
 }
@@ -10,7 +10,7 @@ else
     <table class="table table-hover align-middle mb-0">
         <thead><tr><th>Ad soyad</th><th>Kullanıcı adı</th><th>Rol</th><th>Numara</th><th>Durum</th><th></th></tr></thead>
         <tbody>
-        @foreach (var row in Model)
+        @foreach (var row in Model.Items)
         {
             <tr>
                 <td>@row.User.FullName</td>
@@ -28,3 +28,4 @@ else
     </table>
     </div>
 }
+<partial name="_Pager" model="(Model.Page, Model.TotalPages, Model.TotalCount)" />

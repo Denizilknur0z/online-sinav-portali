@@ -14,7 +14,7 @@ namespace ExamPortal.Repositories
         }
 
         // if teacherId is set, only that teacher's courses are returned
-        public List<Course> GetList(string teacherId = null, string search = null)
+        public PagedList<Course> GetList(string teacherId = null, string search = null, int page = 1)
         {
             var query = _context.Courses.Include(c => c.Teacher).Include(c => c.Enrollments).AsQueryable();
             if (teacherId != null)
@@ -25,7 +25,13 @@ namespace ExamPortal.Repositories
             {
                 query = query.Where(c => c.Name.Contains(search) || c.Code.Contains(search));
             }
-            return query.OrderBy(c => c.IsArchived).ThenBy(c => c.Code).ToList();
+            return PagedList<Course>.Create(query.OrderBy(c => c.IsArchived).ThenBy(c => c.Code), page);
+        }
+
+        // All active courses of a teacher (not paged): used for drop-down lists
+        public List<Course> GetActiveByTeacher(string teacherId)
+        {
+            return _context.Courses.Where(c => c.TeacherId == teacherId && !c.IsArchived).OrderBy(c => c.Code).ToList();
         }
 
         public Course GetById(int id)

@@ -19,12 +19,14 @@
         <div class="card shadow-sm mb-3">
             <div class="card-body">
                 <div class="fw-bold mb-2">@(number++). @question.Text <span class="badge bg-secondary">@question.Points puan</span></div>
-                @foreach (var option in new[] { ("A", question.OptionA), ("B", question.OptionB), ("C", question.OptionC), ("D", question.OptionD) })
+                @{ int position = 0; }
+                @foreach (var option in question.Options)
                 {
+                    string label = ((char)('A' + position++)).ToString();
                     <div class="form-check">
-                        <input class="form-check-input answer-option" type="radio" name="answers[@question.Id]" id="q@(question.Id)@option.Item1"
-                               value="@option.Item1" data-question="@question.Id" checked="@(question.Selected == option.Item1)" />
-                        <label class="form-check-label" for="q@(question.Id)@option.Item1">@option.Item1) @option.Item2</label>
+                        <input class="form-check-input answer-option" type="radio" name="answers[@question.Id]" id="q@(question.Id)@option.Letter"
+                               value="@option.Letter" data-question="@question.Id" checked="@(question.Selected == option.Letter)" />
+                        <label class="form-check-label" for="q@(question.Id)@option.Letter">@label) @option.Text</label>
                     </div>
                 }
                 <div id="status-@question.Id" class="small"></div>

@@ -22,8 +22,8 @@
     {
         <tr class="@(answer.IsCorrect ? "table-success" : "table-danger")">
             <td>@answer.Question.Text</td>
-            <td>@(answer.SelectedOption ?? "Boş")</td>
-            @if (showCorrect) { <td>@answer.Question.CorrectOption</td> }
+            <td>@(answer.SelectedOption == null ? "Boş" : answer.Question.GetOptionText(answer.SelectedOption))</td>
+            @if (showCorrect) { <td>@answer.Question.GetOptionText(answer.Question.CorrectOption)</td> }
             <td>@answer.EarnedPoints / @answer.Question.Points</td>
         </tr>
     }

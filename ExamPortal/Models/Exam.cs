@@ -17,6 +17,7 @@ namespace ExamPortal.Models
 
         public bool IsActive { get; set; }              // published to students
         public bool ResultsPublished { get; set; }      // results published to students
+        public bool ShuffleOptions { get; set; }        // show the options of each question in a different order per attempt
         public bool ShowCorrectAnswers { get; set; }    // show correct answers in the published result
         public DateTime CreatedAt { get; set; }
 

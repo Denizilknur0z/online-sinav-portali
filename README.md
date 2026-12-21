@@ -23,7 +23,8 @@ Kendi kendine kayıt olan herkes `Student` olur. `Admin` ve `Teacher` hesabını
 3. Cevaplar şık seçildikçe AJAX ile kaydedilir. Sayfa yenilense de cevap ve kalan süre korunur.
 4. Süre dolunca ya da "Sınavı Bitir" ile sınav puanlanır. İki kez gönderim ikinci sonuç üretmez.
 5. Öğretmen sonuçları yayımlayana kadar öğrenci puanını göremez. Doğru cevaplar ayrıca öğretmenin iznine bağlıdır.
-6. Sınava öğrenci girdikten sonra sorular, ders ve geçme notu değişmez; sınav silinemez (geçmiş korunur).
+6. Öğretmen isterse "Şıkları öğrenci başına karıştır" seçeneğini açar: her öğrenci şıkları farklı sırada görür, aynı öğrenci için sıra yenilemede değişmez. Cevap, ekrandaki harfe değil şıkkın asıl harfine göre puanlanır; sonuç ekranında şık metni gösterilir.
+7. Sınava öğrenci girdikten sonra sorular, ders ve geçme notu değişmez; sınav silinemez (geçmiş korunur).
 
 ## Hesaplar ve şifreler
 
@@ -74,6 +75,7 @@ Tarayıcıda <http://localhost:5109> adresini aç.
 ## Güvenlik
 
 - Şifreler PBKDF2 hash (Identity). Pasif hesap giriş yapamaz, açık oturumu kapanır.
+- Kullanıcı, ders ve sınav listeleri 10'ar kayıtla sayfalanır (`Models/PagedList.cs`); arama ve rol filtresi sayfa değişince korunur.
 - Rol bazlı `[Authorize]`; öğretmen yalnızca kendi ders/sınav/sorularına, öğrenci yalnızca kendisine atanmış sınavlara ve kendi denemesine ulaşır (sunucuda doğrulanır).
 - Tüm POST ve AJAX isteklerinde CSRF doğrulaması. Formlar ViewModel kullanır (overposting engeli).
 - Süre sunucu saatiyle doğrulanır (UTC). Sınav ekranına doğru cevap gönderilmez.
@@ -81,4 +83,4 @@ Tarayıcıda <http://localhost:5109> adresini aç.
 
 ## Bilinen sınırlar
 
-Soru bankası yok (sorular sınava bağlı), yalnızca tek doğru seçenekli sorular, şık/soru karıştırma yok, e-posta ve şifre sıfırlama yok, CSV dışa aktarma yok, veritabanı çağrıları hocanın örneği gibi eşzamanlıdır (async değil). Windows/LocalDB/Visual Studio 2022 denenmedi.
+Soru bankası yok (sorular sınava bağlı), yalnızca tek doğru seçenekli sorular, soru sırası karıştırılmaz (yalnızca şıklar), e-posta ve şifre sıfırlama yok, CSV dışa aktarma yok, sonuç sayfasındaki öğrenci listeleri sayfalanmaz, veritabanı çağrıları hocanın örneği gibi eşzamanlıdır (async değil). Windows/LocalDB/Visual Studio 2022 denenmedi.

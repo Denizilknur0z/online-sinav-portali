@@ -125,6 +125,7 @@ namespace ExamPortal.Controllers
             };
             foreach (var question in model.Questions)
             {
+                question.Options = BuildOptions(exam.Questions.First(q => q.Id == question.Id), id, exam.ShuffleOptions);
                 question.Selected = attempt.Answers.FirstOrDefault(a => a.QuestionId == question.Id)?.SelectedOption;
             }
             return View(model);
@@ -203,6 +204,25 @@ namespace ExamPortal.Controllers
             ViewBag.Published = attempt.Exam.ResultsPublished;
             ViewBag.ShowCorrect = attempt.Exam.ResultsPublished && attempt.Exam.ShowCorrectAnswers;
             return View(attempt);
+        }
+
+        // Options in display order. With shuffling, the order depends only on (attempt, question),
+        // so a page refresh shows the same order while every student gets a different one.
+        private static List<TakeOptionViewModel> BuildOptions(Question question, int attemptId, bool shuffle)
+        {
+            var options = new List<TakeOptionViewModel>
+            {
+                new TakeOptionViewModel { Letter = "A", Text = question.OptionA },
+                new TakeOptionViewModel { Letter = "B", Text = question.OptionB },
+                new TakeOptionViewModel { Letter = "C", Text = question.OptionC },
+                new TakeOptionViewModel { Letter = "D", Text = question.OptionD }
+            };
+            if (shuffle)
+            {
+                var random = new Random(attemptId * 100003 + question.Id);
+                options = options.OrderBy(o => random.Next()).ToList();
+            }
+            return options;
         }
 
         // Another student's attempt cannot be accessed

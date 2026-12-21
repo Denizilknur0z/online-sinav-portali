@@ -22,7 +22,7 @@ namespace ExamPortal.Controllers
         }
 
         // role: Teacher / Student / empty (all). An AJAX search request returns only the table.
-        public async Task<IActionResult> Index(string search, string role)
+        public async Task<IActionResult> Index(string search, string role, int page = 1)
         {
             var users = new List<ApplicationUser>();
             foreach (var roleName in new[] { "Teacher", "Student" })
@@ -39,17 +39,19 @@ namespace ExamPortal.Controllers
                     || (u.StudentNumber ?? "").Contains(search)).ToList();
             }
 
+            var paged = PagedList<ApplicationUser>.Create(users.OrderBy(u => u.FullName).AsQueryable(), page);
             var rows = new List<(ApplicationUser User, string Role)>();
-            foreach (var user in users.OrderBy(u => u.FullName))
+            foreach (var user in paged.Items)
             {
                 rows.Add((user, (await _userManager.GetRolesAsync(user)).First()));
             }
+            var model = paged.WithItems(rows);
 
             if (Request.Headers["X-Requested-With"] == "XMLHttpRequest")
             {
-                return PartialView("_UserTable", rows);
+                return PartialView("_UserTable", model);
             }
-            return View(rows);
+            return View(model);
         }
 
         public IActionResult Add()

@@ -29,6 +29,10 @@
         <div class="col-md-6 mb-3"><label asp-for="StartAt" class="form-label"></label><input asp-for="StartAt" type="datetime-local" class="form-control" /><span asp-validation-for="StartAt" class="text-danger"></span></div>
         <div class="col-md-6 mb-3"><label asp-for="EndAt" class="form-label"></label><input asp-for="EndAt" type="datetime-local" class="form-control" /><span asp-validation-for="EndAt" class="text-danger"></span></div>
     </div>
+    <div class="form-check mb-2">
+        <input asp-for="ShuffleOptions" class="form-check-input" />
+        <label asp-for="ShuffleOptions" class="form-check-label"></label>
+    </div>
     <div class="form-check mb-3">
         <input asp-for="ShowCorrectAnswers" class="form-check-input" />
         <label asp-for="ShowCorrectAnswers" class="form-check-label"></label>

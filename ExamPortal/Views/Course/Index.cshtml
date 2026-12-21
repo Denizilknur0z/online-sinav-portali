@@ -1,4 +1,4 @@
-@model List<Course>
+@model PagedList<Course>
 @{
     ViewData["Title"] = "Dersler";
     bool isAdmin = User.IsInRole("Admin");
@@ -17,7 +17,7 @@
     <div class="col-auto"><button class="btn btn-outline-primary">Ara</button></div>
 </form>
 
-@if (!Model.Any())
+@if (!Model.Items.Any())
 {
     <div class="alert alert-secondary">Ders bulunamadı.</div>
 }
@@ -27,7 +27,7 @@ else
     <table class="table table-hover align-middle mb-0">
         <thead><tr><th>Kod</th><th>Ders</th><th>Öğretmen</th><th>Öğrenci</th><th>Durum</th><th></th></tr></thead>
         <tbody>
-        @foreach (var course in Model)
+        @foreach (var course in Model.Items)
         {
             <tr>
                 <td>@course.Code</td>
@@ -51,4 +51,5 @@ else
         </tbody>
     </table>
     </div>
+    <partial name="_Pager" model="(Model.Page, Model.TotalPages, Model.TotalCount)" />
 }

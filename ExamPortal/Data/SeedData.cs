@@ -115,6 +115,8 @@ namespace ExamPortal.Data
                     CreateQuestion("What does a router do?", "Backs up files", "Designs web pages", "Removes viruses", "Forwards packets between different networks", "D", 20),
                     CreateQuestion("How many bits does an IPv4 address have?", "32", "16", "64", "128", "A", 20))
             };
+            // The second exam shows the options of each question in a different order per student
+            exams[1].ShuffleOptions = true;
             db.Exams.AddRange(exams);
             db.SaveChanges();
 
