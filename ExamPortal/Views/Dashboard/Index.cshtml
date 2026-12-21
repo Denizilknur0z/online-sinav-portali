@@ -1,0 +1,23 @@
+@model DashboardViewModel
+@{
+    ViewData["Title"] = "Kontrol Paneli";
+}
+
+<h2 class="mb-4">Kontrol Paneli</h2>
+
+<div class="row">
+    <div class="col-md-4 mb-3"><div class="card shadow-sm"><div class="card-body"><div class="text-muted">Toplam sınav</div><div class="display-6 text-primary">@Model.ExamCount</div></div></div></div>
+    <div class="col-md-4 mb-3"><div class="card shadow-sm"><div class="card-body"><div class="text-muted">Aktif sınav</div><div class="display-6 text-success">@Model.ActiveExamCount</div></div></div></div>
+    <div class="col-md-4 mb-3"><div class="card shadow-sm"><div class="card-body"><div class="text-muted">Toplam soru</div><div class="display-6 text-info">@Model.QuestionCount</div></div></div></div>
+    <div class="col-md-4 mb-3"><div class="card shadow-sm"><div class="card-body"><div class="text-muted">Kayıtlı öğrenci</div><div class="display-6 text-warning">@Model.StudentCount</div></div></div></div>
+    <div class="col-md-4 mb-3"><div class="card shadow-sm"><div class="card-body"><div class="text-muted">Sınav girişi</div><div class="display-6 text-danger">@Model.AttemptCount</div></div></div></div>
+    <div class="col-md-4 mb-3"><div class="card shadow-sm"><div class="card-body"><div class="text-muted">Ortalama başarı</div><div class="display-6">%@Model.AverageScorePercent</div></div></div></div>
+</div>
+
+<h5 class="mt-3">Canlı Bildirimler</h5>
+<div id="liveResults"><div class="text-muted small">Bir öğrenci sınavı bitirince burada anında görünür.</div></div>
+
+@section Scripts {
+    <script src="~/js/signalr.min.js"></script>
+    <script src="~/js/live-results.js"></script>
+}

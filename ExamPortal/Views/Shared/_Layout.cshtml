@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Sınav Portalı</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" />
+</head>
+<body>
+@{
+    string controller = ViewContext.RouteData.Values["controller"].ToString();
+    string action = ViewContext.RouteData.Values["action"].ToString();
+    string fullName = User.FindFirst("FullName")?.Value;
+}
+@if (User.IsInRole("Admin"))
+{
+    @* Yönetici arayüzü: sol menü + sağ üst profil menüsü *@
+    <div class="d-flex">
+        <nav class="side-menu p-3">
+            <h5 class="mb-4 text-primary">Sınav Portalı</h5>
+            <ul class="nav flex-column mb-4">
+                <li class="nav-item"><a class="nav-link text-dark @(controller == "Dashboard" ? "active" : "")" asp-controller="Dashboard" asp-action="Index">Kontrol Paneli</a></li>
+                <li class="nav-item"><a class="nav-link text-dark @((controller == "Exam" && action != "Add") || controller == "Question" ? "active" : "")" asp-controller="Exam" asp-action="Index">Sınavlar</a></li>
+                <li class="nav-item"><a class="nav-link text-dark @(controller == "Exam" && action == "Add" ? "active" : "")" asp-controller="Exam" asp-action="Add">Yeni Sınav</a></li>
+                <li class="nav-item"><a class="nav-link text-dark @(controller == "Result" ? "active" : "")" asp-controller="Result" asp-action="Index">Sonuçlar</a></li>
+            </ul>
+        </nav>
+        <main class="flex-grow-1 p-4">
+            <div class="d-flex justify-content-end mb-3">
+                <div class="dropdown">
+                    <button class="btn bg-white border dropdown-toggle" type="button" data-bs-toggle="dropdown">
+                        @fullName <span class="badge bg-primary ms-1">Yönetici</span>
+                    </button>
+                    <div class="dropdown-menu dropdown-menu-end p-3" style="min-width: 220px;">
+                        <div class="fw-bold">@fullName</div>
+                        <div class="text-muted small mb-3">Kullanıcı adı: @User.Identity.Name</div>
+                        <form asp-controller="Account" asp-action="Logout" method="post">
+                            <button type="submit" class="btn btn-outline-danger btn-sm w-100">Çıkış Yap</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+            @if (TempData["Message"] != null)
+            {
+                <div class="alert alert-success">@TempData["Message"]</div>
+            }
+            @RenderBody()
+        </main>
+    </div>
+}
+else
+{
+    @* Genel arayüz: üst menü (öğrenci ve ziyaretçi) *@
+    <nav class="top-menu py-2">
+        <div class="container d-flex align-items-center">
+            <a class="navbar-brand text-primary fw-bold me-4" asp-controller="Home" asp-action="Index">Sınav Portalı</a>
+            <a class="nav-link text-dark me-3" asp-controller="Home" asp-action="Index">Sınavlar</a>
+            @if (User.IsInRole("Student"))
+            {
+                <a class="nav-link text-dark" asp-controller="Attempt" asp-action="Index">Sonuçlarım</a>
+            }
+            <div class="ms-auto">
+                @if (User.IsInRole("Student"))
+                {
+                    <div class="dropdown">
+                        <button class="btn bg-white border dropdown-toggle" type="button" data-bs-toggle="dropdown">
+                            @fullName <span class="badge bg-success ms-1">Öğrenci</span>
+                        </button>
+                        <div class="dropdown-menu dropdown-menu-end p-3" style="min-width: 220px;">
+                            <div class="fw-bold">@fullName</div>
+                            <div class="text-muted small mb-3">Kullanıcı adı: @User.Identity.Name</div>
+                            <form asp-controller="Account" asp-action="Logout" method="post">
+                                <button type="submit" class="btn btn-outline-danger btn-sm w-100">Çıkış Yap</button>
+                            </form>
+                        </div>
+                    </div>
+                }
+                else
+                {
+                    <a class="btn btn-outline-primary btn-sm" asp-controller="Account" asp-action="Login">Giriş Yap</a>
+                    <a class="btn btn-primary btn-sm" asp-controller="Account" asp-action="Register">Kayıt Ol</a>
+                }
+            </div>
+        </div>
+    </nav>
+    <div class="container py-4">
+        @if (TempData["Message"] != null)
+        {
+            <div class="alert alert-success">@TempData["Message"]</div>
+        }
+        @RenderBody()
+    </div>
+}
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

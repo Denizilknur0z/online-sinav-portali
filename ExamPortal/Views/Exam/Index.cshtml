@@ -1,0 +1,44 @@
+@model List<Exam>
+@{
+    ViewData["Title"] = "Sınavlar";
+}
+
+<div class="d-flex justify-content-between mb-3">
+    <h2>Sınavlar</h2>
+    <div><a class="btn btn-primary btn-sm" asp-action="Add">Yeni Sınav</a></div>
+</div>
+
+@* AJAX isteği için CSRF anahtarını sayfaya koyar *@
+<form id="antiForgery">@Html.AntiForgeryToken()</form>
+
+<div class="card shadow-sm">
+<table class="table table-hover align-middle mb-0">
+    <thead>
+        <tr><th>Başlık</th><th>Süre</th><th>Soru</th><th>Toplam puan</th><th>Durum</th><th></th></tr>
+    </thead>
+    <tbody>
+    @foreach (var exam in Model)
+    {
+        <tr>
+            <td>@exam.Title</td>
+            <td>@exam.DurationMinutes dk</td>
+            <td>@exam.Questions.Count</td>
+            <td>@exam.Questions.Sum(q => q.Points)</td>
+            <td>
+                <button type="button" data-id="@exam.Id"
+                        class="btn btn-sm status-button @(exam.IsActive ? "btn-success" : "btn-secondary")">@(exam.IsActive ? "Aktif" : "Pasif")</button>
+            </td>
+            <td class="text-end">
+                <a class="btn btn-outline-primary btn-sm" asp-controller="Question" asp-action="Index" asp-route-examId="@exam.Id">Sorular</a>
+                <a class="btn btn-outline-secondary btn-sm" asp-action="Update" asp-route-id="@exam.Id">Düzenle</a>
+                <a class="btn btn-outline-danger btn-sm" asp-action="Delete" asp-route-id="@exam.Id">Sil</a>
+            </td>
+        </tr>
+    }
+    </tbody>
+</table>
+</div>
+
+@section Scripts {
+    <script src="~/js/exam-status.js"></script>
+}

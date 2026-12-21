@@ -1,0 +1,41 @@
+@model ExamQuestionsViewModel
+@{
+    ViewData["Title"] = "Sorular";
+}
+
+<div class="d-flex justify-content-between mb-3">
+    <h2>@Model.Exam.Title - Sorular</h2>
+    <div>
+        <a class="btn btn-primary btn-sm" asp-action="Add" asp-route-examId="@Model.Exam.Id">Yeni Soru</a>
+        <a class="btn btn-outline-secondary btn-sm" asp-controller="Exam" asp-action="Index">Sınavlara dön</a>
+    </div>
+</div>
+
+@if (!Model.Questions.Any())
+{
+    <div class="alert alert-secondary">Bu sınavda henüz soru yok.</div>
+}
+else
+{
+    <div class="card shadow-sm">
+    <table class="table table-hover align-middle mb-0">
+        <thead><tr><th>#</th><th>Soru</th><th>Doğru şık</th><th>Puan</th><th></th></tr></thead>
+        <tbody>
+        @{ int number = 1; }
+        @foreach (var question in Model.Questions)
+        {
+            <tr>
+                <td>@(number++)</td>
+                <td>@question.Text</td>
+                <td>@question.CorrectOption</td>
+                <td>@question.Points</td>
+                <td class="text-end">
+                    <a class="btn btn-outline-secondary btn-sm" asp-action="Update" asp-route-id="@question.Id">Düzenle</a>
+                    <a class="btn btn-outline-danger btn-sm" asp-action="Delete" asp-route-id="@question.Id">Sil</a>
+                </td>
+            </tr>
+        }
+        </tbody>
+    </table>
+    </div>
+}

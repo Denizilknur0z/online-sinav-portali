@@ -1,0 +1,27 @@
+@model Attempt
+@* Soru soru sonuç tablosu: öğrenci ve yönetici sayfaları ortak kullanır *@
+<div class="card shadow-sm mb-3">
+    <div class="card-body">
+        <div><strong>Sınav:</strong> @Model.Exam.Title</div>
+        <div><strong>Öğrenci:</strong> @Model.User.FullName (@Model.User.StudentNumber)</div>
+        <div><strong>Tarih:</strong> @Model.FinishedAt?.ToString("dd.MM.yyyy HH:mm")</div>
+        <div class="fs-5 mt-2"><strong>Toplam puan:</strong> @Model.Score / @Model.TotalPoints</div>
+    </div>
+</div>
+
+<div class="card shadow-sm">
+<table class="table align-middle mb-0">
+    <thead><tr><th>Soru</th><th>Verilen cevap</th><th>Doğru cevap</th><th>Puan</th></tr></thead>
+    <tbody>
+    @foreach (var answer in Model.Answers.OrderBy(a => a.QuestionId))
+    {
+        <tr class="@(answer.IsCorrect ? "table-success" : "table-danger")">
+            <td>@answer.Question.Text</td>
+            <td>@(answer.SelectedOption ?? "Boş")</td>
+            <td>@answer.Question.CorrectOption</td>
+            <td>@answer.EarnedPoints / @answer.Question.Points</td>
+        </tr>
+    }
+    </tbody>
+</table>
+</div>

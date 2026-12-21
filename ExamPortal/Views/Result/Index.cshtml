@@ -1,0 +1,33 @@
+@model List<Attempt>
+@{
+    ViewData["Title"] = "Sonuçlar";
+}
+
+<h2 class="mb-3">Öğrenci Sonuçları</h2>
+
+@if (!Model.Any())
+{
+    <div class="alert alert-secondary">Henüz sınava giren öğrenci yok.</div>
+}
+else
+{
+    <div class="card shadow-sm">
+    <table class="table table-hover align-middle mb-0">
+        <thead><tr><th>Öğrenci</th><th>No</th><th>Sınav</th><th>Tarih</th><th>Puan</th><th>Başarı</th><th></th></tr></thead>
+        <tbody>
+        @foreach (var attempt in Model)
+        {
+            <tr>
+                <td>@attempt.User.FullName</td>
+                <td>@attempt.User.StudentNumber</td>
+                <td>@attempt.Exam.Title</td>
+                <td>@attempt.FinishedAt?.ToString("dd.MM.yyyy HH:mm")</td>
+                <td>@attempt.Score / @attempt.TotalPoints</td>
+                <td>%@(attempt.TotalPoints == 0 ? 0 : attempt.Score * 100 / attempt.TotalPoints)</td>
+                <td class="text-end"><a class="btn btn-outline-primary btn-sm" asp-action="Detail" asp-route-id="@attempt.Id">Detay</a></td>
+            </tr>
+        }
+        </tbody>
+    </table>
+    </div>
+}

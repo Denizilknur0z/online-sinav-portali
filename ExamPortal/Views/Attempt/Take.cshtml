@@ -1,0 +1,48 @@
+@model TakeExamViewModel
+@{
+    ViewData["Title"] = Model.Exam.Title;
+    var questions = Model.Exam.Questions.OrderBy(q => q.Id).ToList();
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2>@Model.Exam.Title</h2>
+    <span class="badge bg-danger fs-6" id="timer"></span>
+</div>
+
+<form asp-action="Submit" method="post" id="examForm">
+    <input type="hidden" name="examId" value="@Model.Exam.Id" />
+    <input type="hidden" name="startedAt" value="@Model.StartedAt.ToString("o")" />
+
+    @{ int number = 1; }
+    @foreach (var question in questions)
+    {
+        <div class="card shadow-sm mb-3">
+            <div class="card-body">
+                <div class="fw-bold mb-2">@(number++). @question.Text <span class="badge bg-secondary">@question.Points puan</span></div>
+                @foreach (var option in new[] { ("A", question.OptionA), ("B", question.OptionB), ("C", question.OptionC), ("D", question.OptionD) })
+                {
+                    <div class="form-check">
+                        <input class="form-check-input" type="radio" name="answers[@question.Id]" id="q@(question.Id)@option.Item1" value="@option.Item1" />
+                        <label class="form-check-label" for="q@(question.Id)@option.Item1">@option.Item1) @option.Item2</label>
+                    </div>
+                }
+            </div>
+        </div>
+    }
+    <button type="submit" class="btn btn-primary">Sınavı Bitir</button>
+</form>
+
+@section Scripts {
+    <script>
+        // Geri sayım: süre dolunca form otomatik gönderilir
+        var remaining = @Model.Exam.DurationMinutes * 60;
+        function tick() {
+            var m = Math.floor(remaining / 60), s = remaining % 60;
+            document.getElementById("timer").textContent = "Kalan süre: " + m + ":" + (s < 10 ? "0" : "") + s;
+            if (remaining <= 0) { document.getElementById("examForm").submit(); return; }
+            remaining--;
+            setTimeout(tick, 1000);
+        }
+        tick();
+    </script>
+}
