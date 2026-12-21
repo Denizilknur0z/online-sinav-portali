@@ -86,4 +86,10 @@
   <data name="ExamType_Quiz" xml:space="preserve"><value>Quiz</value></data>
   <data name="ExamType_Other" xml:space="preserve"><value>Diğer</value></data>
   <data name="Field_ShuffleOptions" xml:space="preserve"><value>Şıkları öğrenci başına karıştır</value></data>
+  <data name="Field_CurrentPassword" xml:space="preserve"><value>Mevcut şifre</value></data>
+  <data name="Field_NewPassword" xml:space="preserve"><value>Yeni şifre</value></data>
+  <data name="Msg_ChangePasswordFailed" xml:space="preserve"><value>Mevcut şifre yanlış ya da yeni şifre en az 6 karakter değil!</value></data>
+  <data name="Msg_PasswordChanged" xml:space="preserve"><value>Şifreniz değiştirildi.</value></data>
+  <data name="Msg_ExamCopied" xml:space="preserve"><value>Sınav kopyalandı. Kopya taslak olarak oluşturuldu; tarihleri kontrol edin.</value></data>
+  <data name="Field_ShuffleQuestions" xml:space="preserve"><value>Soruları öğrenci başına karıştır</value></data>
 </root>

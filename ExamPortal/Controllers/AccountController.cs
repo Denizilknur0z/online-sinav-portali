@@ -1,5 +1,6 @@
 using ExamPortal.Models;
 using ExamPortal.ViewModels;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Localization;
@@ -95,6 +96,33 @@ namespace ExamPortal.Controllers
         {
             await _signInManager.SignOutAsync();
             return RedirectToAction("Login");
+        }
+
+        [Authorize]
+        public IActionResult ChangePassword()
+        {
+            return View();
+        }
+
+        // The current password is checked by Identity; the user stays signed in afterwards
+        [Authorize]
+        [HttpPost]
+        public async Task<IActionResult> ChangePassword(ChangePasswordViewModel model)
+        {
+            if (!ModelState.IsValid)
+            {
+                return View(model);
+            }
+            var user = await _userManager.GetUserAsync(User);
+            var result = await _userManager.ChangePasswordAsync(user, model.CurrentPassword, model.NewPassword);
+            if (!result.Succeeded)
+            {
+                ModelState.AddModelError("", _localizer["Msg_ChangePasswordFailed"].Value);
+                return View(model);
+            }
+            await _signInManager.RefreshSignInAsync(user);
+            TempData["Message"] = _localizer["Msg_PasswordChanged"].Value;
+            return RedirectToAction("Index", "Home");
         }
 
         public IActionResult AccessDenied()

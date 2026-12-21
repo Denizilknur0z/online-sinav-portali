@@ -146,6 +146,20 @@ namespace ExamPortal.Controllers
             return RedirectToAction("Index");
         }
 
+        [Authorize(Roles = "Teacher")]
+        [HttpPost]
+        public IActionResult Copy(int id)
+        {
+            var exam = GetOwnExam(id);
+            if (exam == null)
+            {
+                return NotFound();
+            }
+            var copy = _examRepository.Copy(exam, " (copy)");
+            TempData["Message"] = _localizer["Msg_ExamCopied"].Value;
+            return RedirectToAction("Update", new { id = copy.Id });
+        }
+
         // AJAX: publish / unpublish the exam
         [Authorize(Roles = "Teacher")]
         [HttpPost]

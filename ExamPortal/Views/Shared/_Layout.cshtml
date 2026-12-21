@@ -43,6 +43,7 @@
                     <div class="dropdown-menu dropdown-menu-end p-3" style="min-width: 220px;">
                         <div class="fw-bold">@fullName</div>
                         <div class="text-muted small mb-3">Kullanıcı adı: @User.Identity.Name</div>
+                        <a class="btn btn-outline-secondary btn-sm w-100 mb-2" asp-controller="Account" asp-action="ChangePassword">Şifre Değiştir</a>
                         <form asp-controller="Account" asp-action="Logout" method="post">
                             <button type="submit" class="btn btn-outline-danger btn-sm w-100">Çıkış Yap</button>
                         </form>
@@ -77,7 +78,8 @@ else
                         <div class="dropdown-menu dropdown-menu-end p-3" style="min-width: 220px;">
                             <div class="fw-bold">@fullName</div>
                             <div class="text-muted small mb-3">Kullanıcı adı: @User.Identity.Name</div>
-                            <form asp-controller="Account" asp-action="Logout" method="post">
+                            <a class="btn btn-outline-secondary btn-sm w-100 mb-2" asp-controller="Account" asp-action="ChangePassword">Şifre Değiştir</a>
+                        <form asp-controller="Account" asp-action="Logout" method="post">
                                 <button type="submit" class="btn btn-outline-danger btn-sm w-100">Çıkış Yap</button>
                             </form>
                         </div>

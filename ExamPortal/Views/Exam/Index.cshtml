@@ -66,6 +66,7 @@ else
                         <a class="btn btn-outline-primary btn-sm" asp-controller="Question" asp-action="Index" asp-route-examId="@exam.Id">Sorular</a>
                         <a class="btn btn-outline-primary btn-sm" asp-action="Assign" asp-route-id="@exam.Id">Ata</a>
                         <a class="btn btn-outline-secondary btn-sm" asp-action="Update" asp-route-id="@exam.Id">Düzenle</a>
+                        <form asp-action="Copy" asp-route-id="@exam.Id" method="post" class="d-inline"><button class="btn btn-outline-secondary btn-sm">Kopyala</button></form>
                         <a class="btn btn-outline-danger btn-sm" asp-action="Delete" asp-route-id="@exam.Id">Sil</a>
                     }
                 </td>

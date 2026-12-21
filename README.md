@@ -11,10 +11,10 @@ Kod (sınıf, metot, değişken, yorum) İngilizcedir. Ekranda görünen Türkç
 | Rol | Arayüz | Neler yapar |
 |---|---|---|
 | Admin | Sol menülü panel | Kullanıcı (öğretmen/öğrenci) oluşturma, arama, düzenleme, aktif/pasif; ders oluşturma, öğretmen atama, derse öğrenci ekleme, arşivleme; tüm sınavları ve genel istatistikleri görme |
-| Teacher | Sol menülü panel | Kendi derslerinde sınav oluşturma, soru ekleme (soru başına puan), öğrenci atama, yayına alma, sonuçları görme/yayımlama |
+| Teacher | Sol menülü panel | Kendi derslerinde sınav kopyalama (kopya taslak olur, atama ve sonuç taşınmaz), sınav oluşturma, soru ekleme (soru başına puan), öğrenci atama, yayına alma, sonuçları görme/yayımlama |
 | Student | Üst menülü genel arayüz | Kendi hesabını açma, atanmış sınavları görme, sınava girme (sunucu süreli), sonucunu görme |
 
-Kendi kendine kayıt olan herkes `Student` olur. `Admin` ve `Teacher` hesabını yalnızca yönetici açar.
+Her kullanıcı profil menüsünden şifresini değiştirebilir. Kendi kendine kayıt olan herkes `Student` olur. `Admin` ve `Teacher` hesabını yalnızca yönetici açar.
 
 ## Sınav akışı
 
@@ -23,8 +23,9 @@ Kendi kendine kayıt olan herkes `Student` olur. `Admin` ve `Teacher` hesabını
 3. Cevaplar şık seçildikçe AJAX ile kaydedilir. Sayfa yenilense de cevap ve kalan süre korunur.
 4. Süre dolunca ya da "Sınavı Bitir" ile sınav puanlanır. İki kez gönderim ikinci sonuç üretmez.
 5. Öğretmen sonuçları yayımlayana kadar öğrenci puanını göremez. Doğru cevaplar ayrıca öğretmenin iznine bağlıdır.
-6. Öğretmen isterse "Şıkları öğrenci başına karıştır" seçeneğini açar: her öğrenci şıkları farklı sırada görür, aynı öğrenci için sıra yenilemede değişmez. Cevap, ekrandaki harfe değil şıkkın asıl harfine göre puanlanır; sonuç ekranında şık metni gösterilir.
-7. Sınava öğrenci girdikten sonra sorular, ders ve geçme notu değişmez; sınav silinemez (geçmiş korunur).
+6. Öğretmen isterse "Soruları öğrenci başına karıştır" seçeneğini de açar (soru numaraları ekranda yine 1'den başlar).
+7. Öğretmen isterse "Şıkları öğrenci başına karıştır" seçeneğini açar: her öğrenci şıkları farklı sırada görür, aynı öğrenci için sıra yenilemede değişmez. Cevap, ekrandaki harfe değil şıkkın asıl harfine göre puanlanır; sonuç ekranında şık metni gösterilir.
+8. Sınava öğrenci girdikten sonra sorular, ders ve geçme notu değişmez; sınav silinemez (geçmiş korunur).
 
 ## Hesaplar ve şifreler
 
@@ -83,4 +84,4 @@ Tarayıcıda <http://localhost:5109> adresini aç.
 
 ## Bilinen sınırlar
 
-Soru bankası yok (sorular sınava bağlı), yalnızca tek doğru seçenekli sorular, soru sırası karıştırılmaz (yalnızca şıklar), e-posta ve şifre sıfırlama yok, CSV dışa aktarma yok, sonuç sayfasındaki öğrenci listeleri sayfalanmaz, veritabanı çağrıları hocanın örneği gibi eşzamanlıdır (async değil). Windows/LocalDB/Visual Studio 2022 denenmedi.
+Soru bankası yok (sorular sınava bağlı), yalnızca tek doğru seçenekli sorular, e-posta ve şifre sıfırlama (unutulan şifre) yok, CSV dışa aktarma yok, sonuç sayfasındaki öğrenci listeleri sayfalanmaz, veritabanı çağrıları hocanın örneği gibi eşzamanlıdır (async değil). Windows/LocalDB/Visual Studio 2022 denenmedi.

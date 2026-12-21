@@ -121,7 +121,7 @@ namespace ExamPortal.Controllers
                 AttemptId = id,
                 Title = exam.Title,
                 RemainingSeconds = (int)(attempt.DeadlineAt - DateTime.UtcNow).TotalSeconds,
-                Questions = _mapper.Map<List<TakeQuestionViewModel>>(exam.Questions.OrderBy(q => q.Id).ToList())
+                Questions = _mapper.Map<List<TakeQuestionViewModel>>(OrderQuestions(exam, id))
             };
             foreach (var question in model.Questions)
             {
@@ -204,6 +204,19 @@ namespace ExamPortal.Controllers
             ViewBag.Published = attempt.Exam.ResultsPublished;
             ViewBag.ShowCorrect = attempt.Exam.ResultsPublished && attempt.Exam.ShowCorrectAnswers;
             return View(attempt);
+        }
+
+        // Question order: by id, or shuffled with a seed that depends only on the attempt,
+        // so a refresh keeps the same order while every student gets a different one.
+        private static List<Question> OrderQuestions(Exam exam, int attemptId)
+        {
+            var questions = exam.Questions.OrderBy(q => q.Id).ToList();
+            if (exam.ShuffleQuestions)
+            {
+                var random = new Random(attemptId * 7919);
+                questions = questions.OrderBy(q => random.Next()).ToList();
+            }
+            return questions;
         }
 
         // Options in display order. With shuffling, the order depends only on (attempt, question),

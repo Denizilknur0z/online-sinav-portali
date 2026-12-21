@@ -117,6 +117,7 @@ namespace ExamPortal.Data
             };
             // The second exam shows the options of each question in a different order per student
             exams[1].ShuffleOptions = true;
+            exams[1].ShuffleQuestions = true;
             db.Exams.AddRange(exams);
             db.SaveChanges();
 

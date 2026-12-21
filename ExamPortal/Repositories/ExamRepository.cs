@@ -58,6 +58,36 @@ namespace ExamPortal.Repositories
             _context.SaveChanges();
         }
 
+        // Copies an exam with its questions. The copy is an unpublished draft with no assignments or results.
+        public Exam Copy(Exam source, string titleSuffix)
+        {
+            var copy = new Exam
+            {
+                CourseId = source.CourseId,
+                Title = source.Title + titleSuffix,
+                Description = source.Description,
+                ExamType = source.ExamType,
+                StartAt = source.StartAt,
+                EndAt = source.EndAt,
+                DurationMinutes = source.DurationMinutes,
+                PassScore = source.PassScore,
+                ShuffleOptions = source.ShuffleOptions,
+                ShuffleQuestions = source.ShuffleQuestions,
+                ShowCorrectAnswers = source.ShowCorrectAnswers,
+                IsActive = false,
+                ResultsPublished = false,
+                CreatedAt = DateTime.UtcNow,
+                Questions = source.Questions.Select(q => new Question
+                {
+                    Text = q.Text, OptionA = q.OptionA, OptionB = q.OptionB, OptionC = q.OptionC, OptionD = q.OptionD,
+                    CorrectOption = q.CorrectOption, Points = q.Points
+                }).ToList()
+            };
+            _context.Exams.Add(copy);
+            _context.SaveChanges();
+            return copy;
+        }
+
         public void Update(Exam model)
         {
             // the model was loaded and updated in the controller (tracked), so saving is enough

@@ -34,6 +34,15 @@
 | Şık karıştırma | Sınav ekranında her soruda A–D birer kez; aynı öğrenci için sıra yenilemede aynı; iki öğrenci farklı sıra görür; etiketler pozisyona göre A) B) C) D); sayfada doğru cevap yok; asıl harfe göre puanlama (tüm doğrular işaretlenince 100/100); sonuç ekranı harf yerine şık metni gösterir; form kutusu kaydedilir ve düzenlemede işaretli gelir; tarayıcıda "C) new" seçilince "Kaydedildi", yenilenince aynı şık işaretli kaldı (saklanan değer B) |
 | Migration | Mevcut verili veritabanına `AddShuffleOptions` uygulandı; veri korundu, yeni sütun eklendi |
 
+## Aşama 3 doğrulamaları (şifre değiştirme, sınav kopyalama, soru karıştırma)
+32 yeni kontrolün 32'si geçti; ayrıca eski 96 kontrol yeniden 96/96 geçti.
+| Alan | Doğrulananlar |
+|---|---|
+| Şifre değiştirme | Giriş yapmamış açamaz; yanlış mevcut şifre, uyuşmayan tekrar, kısa şifre reddedilir; geçerli değişiklikten sonra oturum açık kalır, eski şifre girmez, yeni şifre girer; veritabanında düz metin yok; tarayıcıda uyuşmazlık mesajı Türkçe |
+| Sınav kopyalama | Kopya +1 sınav, +5 soru (ayrı satırlar); taslak, sonuçlar gizli, atama ve deneme yok; başlık "(copy)"; orijinal dokunulmadı; kopyada soru eklenebilir; CSRF olmadan 400; admin ve öğrenci kopyalayamaz; başka öğretmenin sınavı 404; tarayıcıda düzenleme sayfasına yönlendi ve onay mesajı çıktı |
+| Soru karıştırma | Aynı öğrenci için sıra yenilemede aynı; iki öğrenci farklı sıra; aynı 5 soru; ekranda numaralar 1..5; form kutusu düzenlemede işaretli; seed'deki OOP sınavında şık ve soru karıştırma açık |
+| Migration | `AddShuffleQuestions` tek sütun ekler |
+
 ## Notlar
 - "Pasif kullanıcının oturumu düşer" kontrolü, girişten 1 saniye geçmeden yapılırsa aralıklı başarısız oluyordu: Identity oturum damgası doğrulaması saniye hassasiyetindedir. 2 saniye beklenince her denemede geçti; gerçek kullanımda sorun yok.
 - Test betiği geliştirme sırasında 3 kez kendi hatalarımdan başarısız oldu (token değişkeni ezilmesi, sqlcmd `-I` bayrağı). Uygulama hatası olarak 2 gerçek hata bulundu ve düzeltildi: öğrenci sınav listesi sorgusu 500 veriyordu (`Include` / `Select` sırası); ekran metinleri kaynak dosyasından okunamıyordu (`ResourcesPath`).
@@ -43,6 +52,8 @@
 - Telefon/tablet görünümü gerçek cihazda denenmedi (yalnızca dar ekran CSS kuralı var).
 - Tarayıcı olarak yalnızca Orca'nın gömülü tarayıcısı kullanıldı.
 - Yönetici (Admin) canlı bildirim almaz; bildirim yalnızca dersin öğretmenine gider. Başka bir öğretmenin paneline gitmediği ayrıca denenmedi.
+- "Şifremi unuttum" (e-postayla sıfırlama) yok; yalnızca oturum açıkken şifre değiştirilebilir.
+- Sınav kopyalama sonrası tarihler kopyalanır; öğretmen kontrol etmeli (uyarı mesajı var).
 - Sonuç sayfasındaki öğrenci listeleri (katılan/devam eden/katılmayan) sayfalanmadı.
 - Ders ve sınav listelerinin sayfalama çubuğu tarayıcıda yalnızca kullanıcı listesinde görüldü; diğerleri HTTP ile denendi.
 - Form ekranlarının (Ekle/Düzenle) görünüşü incelenmedi, yalnızca HTTP düzeyinde denendi.

@@ -269,6 +269,9 @@ namespace ExamPortal.Migrations
                     b.Property<bool>("ShuffleOptions")
                         .HasColumnType("bit");
 
+                    b.Property<bool>("ShuffleQuestions")
+                        .HasColumnType("bit");
+
                     b.Property<DateTime>("StartAt")
                         .HasColumnType("datetime2");
 
