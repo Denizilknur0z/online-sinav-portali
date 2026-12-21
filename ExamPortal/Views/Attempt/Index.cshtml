@@ -1,30 +1,55 @@
-@model List<Attempt>
+@model List<StudentExamViewModel>
 @{
-    ViewData["Title"] = "Sonuçlarım";
+    ViewData["Title"] = "Sınavlarım";
+    string[] order = { "InProgress", "Open", "Upcoming", "Completed", "Missed" };
+    var titles = new Dictionary<string, string>
+    {
+        { "InProgress", "Devam eden" }, { "Open", "Başlayabileceğin" }, { "Upcoming", "Yaklaşan" },
+        { "Completed", "Tamamlanan" }, { "Missed", "Kapanmış" }
+    };
 }
 
-<h2 class="mb-3">Sonuçlarım</h2>
+<h2 class="mb-3">Sınavlarım</h2>
 
 @if (!Model.Any())
 {
-    <div class="alert alert-secondary">Henüz bir sınava girmediniz.</div>
+    <div class="alert alert-secondary">Sana atanmış sınav yok.</div>
 }
-else
+
+@foreach (var state in order)
 {
-    <div class="card shadow-sm">
-    <table class="table table-hover align-middle mb-0">
-        <thead><tr><th>Sınav</th><th>Tarih</th><th>Puan</th><th></th></tr></thead>
-        <tbody>
-        @foreach (var attempt in Model)
-        {
-            <tr>
-                <td>@attempt.Exam.Title</td>
-                <td>@attempt.FinishedAt?.ToString("dd.MM.yyyy HH:mm")</td>
-                <td>@attempt.Score / @attempt.TotalPoints</td>
-                <td class="text-end"><a class="btn btn-outline-primary btn-sm" asp-action="Result" asp-route-id="@attempt.Id">Detay</a></td>
-            </tr>
-        }
-        </tbody>
-    </table>
+    var items = Model.Where(m => m.State == state).ToList();
+    if (!items.Any()) { continue; }
+    <h5 class="mt-4">@titles[state]</h5>
+    <div class="row">
+    @foreach (var item in items)
+    {
+        <div class="col-md-4 mb-3">
+            <div class="card h-100 shadow-sm">
+                <div class="card-body d-flex flex-column">
+                    <h5 class="card-title">@item.Exam.Title</h5>
+                    <div class="text-muted small">@item.Exam.Course.Name · @L["ExamType_" + item.Exam.ExamType]</div>
+                    <p class="small my-2">
+                        @item.Exam.Questions.Count soru · @item.Exam.DurationMinutes dakika · geçme notu %@item.Exam.PassScore<br />
+                        @item.Exam.StartAt.ToLocalTime().ToString("dd.MM.yyyy HH:mm") - @item.Exam.EndAt.ToLocalTime().ToString("dd.MM.yyyy HH:mm")
+                    </p>
+                    <div class="mt-auto">
+                        @if (state == "Open")
+                        {
+                            <form asp-action="Start" method="post"><input type="hidden" name="examId" value="@item.Exam.Id" /><button class="btn btn-primary btn-sm">Sınava Başla</button></form>
+                        }
+                        else if (state == "InProgress")
+                        {
+                            <form asp-action="Start" method="post"><input type="hidden" name="examId" value="@item.Exam.Id" /><button class="btn btn-warning btn-sm">Devam Et</button></form>
+                        }
+                        else if (state == "Completed")
+                        {
+                            <a class="btn btn-secondary btn-sm" asp-action="Result" asp-route-id="@item.Attempt.Id">Sonucu gör</a>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
     </div>
 }

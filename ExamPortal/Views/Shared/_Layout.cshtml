@@ -10,27 +10,35 @@
 <body>
 @{
     string controller = ViewContext.RouteData.Values["controller"].ToString();
-    string action = ViewContext.RouteData.Values["action"].ToString();
     string fullName = User.FindFirst("FullName")?.Value;
+    bool isAdmin = User.IsInRole("Admin");
+    bool isTeacher = User.IsInRole("Teacher");
+    string roleLabel = isAdmin ? "Yönetici" : isTeacher ? "Öğretmen" : "Öğrenci";
 }
-@if (User.IsInRole("Admin"))
+@* AJAX isteklerinin CSRF anahtarı *@
+<form id="antiForgery" data-error="İşlem yapılamadı.">@Html.AntiForgeryToken()</form>
+
+@if (isAdmin || isTeacher)
 {
-    @* Yönetici arayüzü: sol menü + sağ üst profil menüsü *@
-    <div class="d-flex">
+    @* Yönetim arayüzü: sol menü + sağ üst profil menüsü *@
+    <div class="d-flex layout-wrapper">
         <nav class="side-menu p-3">
             <h5 class="mb-4 text-primary">Sınav Portalı</h5>
             <ul class="nav flex-column mb-4">
                 <li class="nav-item"><a class="nav-link text-dark @(controller == "Dashboard" ? "active" : "")" asp-controller="Dashboard" asp-action="Index">Kontrol Paneli</a></li>
-                <li class="nav-item"><a class="nav-link text-dark @((controller == "Exam" && action != "Add") || controller == "Question" ? "active" : "")" asp-controller="Exam" asp-action="Index">Sınavlar</a></li>
-                <li class="nav-item"><a class="nav-link text-dark @(controller == "Exam" && action == "Add" ? "active" : "")" asp-controller="Exam" asp-action="Add">Yeni Sınav</a></li>
-                <li class="nav-item"><a class="nav-link text-dark @(controller == "Result" ? "active" : "")" asp-controller="Result" asp-action="Index">Sonuçlar</a></li>
+                @if (isAdmin)
+                {
+                    <li class="nav-item"><a class="nav-link text-dark @(controller == "User" ? "active" : "")" asp-controller="User" asp-action="Index">Kullanıcılar</a></li>
+                }
+                <li class="nav-item"><a class="nav-link text-dark @(controller == "Course" ? "active" : "")" asp-controller="Course" asp-action="Index">@(isAdmin ? "Dersler" : "Derslerim")</a></li>
+                <li class="nav-item"><a class="nav-link text-dark @(controller == "Exam" || controller == "Question" || controller == "Result" ? "active" : "")" asp-controller="Exam" asp-action="Index">Sınavlar</a></li>
             </ul>
         </nav>
         <main class="flex-grow-1 p-4">
             <div class="d-flex justify-content-end mb-3">
                 <div class="dropdown">
                     <button class="btn bg-white border dropdown-toggle" type="button" data-bs-toggle="dropdown">
-                        @fullName <span class="badge bg-primary ms-1">Yönetici</span>
+                        @fullName <span class="badge bg-primary ms-1">@roleLabel</span>
                     </button>
                     <div class="dropdown-menu dropdown-menu-end p-3" style="min-width: 220px;">
                         <div class="fw-bold">@fullName</div>
@@ -53,12 +61,11 @@ else
 {
     @* Genel arayüz: üst menü (öğrenci ve ziyaretçi) *@
     <nav class="top-menu py-2">
-        <div class="container d-flex align-items-center">
+        <div class="container d-flex align-items-center flex-wrap">
             <a class="navbar-brand text-primary fw-bold me-4" asp-controller="Home" asp-action="Index">Sınav Portalı</a>
-            <a class="nav-link text-dark me-3" asp-controller="Home" asp-action="Index">Sınavlar</a>
             @if (User.IsInRole("Student"))
             {
-                <a class="nav-link text-dark" asp-controller="Attempt" asp-action="Index">Sonuçlarım</a>
+                <a class="nav-link text-dark me-3" asp-controller="Attempt" asp-action="Index">Sınavlarım</a>
             }
             <div class="ms-auto">
                 @if (User.IsInRole("Student"))

@@ -1,0 +1,9 @@
+@model CourseFormViewModel
+@{
+    ViewData["Title"] = "Yeni Ders";
+}
+<h2 class="mb-3">Yeni Ders</h2>
+<partial name="_CourseForm" model="Model" />
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

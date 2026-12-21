@@ -2,28 +2,38 @@
 
 Akdeniz Üniversitesi – İnternet Programcılığı I dersi proje ödevi (Proje 7).
 
-**Teknolojiler:** ASP.NET Core MVC 7.0 (net7.0), Entity Framework Core 7.0.20 (Code-First + Migration), SQL Server, Repository deseni, ASP.NET Core Identity (roller), SignalR, AJAX (jQuery), Bootstrap 5.
+**Teknolojiler:** ASP.NET Core MVC 7.0 (net7.0), Entity Framework Core 7.0.20 (Code-First + Migration), SQL Server, Repository deseni, ASP.NET Core Identity (roller), AutoMapper, SignalR, AJAX (jQuery), Bootstrap 5.
 
-## İki arayüz
+Kod (sınıf, metot, değişken, yorum) İngilizcedir. Ekranda görünen Türkçe metinler `ExamPortal/Resources/SharedResource.resx` dosyasında ve view'lardadır.
 
-| Arayüz | Kim kullanır | Neler yapar |
+## Roller ve arayüzler
+
+| Rol | Arayüz | Neler yapar |
 |---|---|---|
-| Yönetici paneli (sol menü) | `Admin` rolü | Kontrol paneli, sınav ve soru yönetimi (soru başına puan), AJAX ile aktif/pasif, tüm öğrenci sonuçları, SignalR ile canlı bildirim |
-| Genel arayüz (üst menü) | Ziyaretçi ve `Student` rolü | Aktif sınavları görme, kayıt olma, giriş, sınava girme (geri sayım), otomatik puanlama, kendi sonuçlarını soru soru görme |
+| Admin | Sol menülü panel | Kullanıcı (öğretmen/öğrenci) oluşturma, arama, düzenleme, aktif/pasif; ders oluşturma, öğretmen atama, derse öğrenci ekleme, arşivleme; tüm sınavları ve genel istatistikleri görme |
+| Teacher | Sol menülü panel | Kendi derslerinde sınav oluşturma, soru ekleme (soru başına puan), öğrenci atama, yayına alma, sonuçları görme/yayımlama |
+| Student | Üst menülü genel arayüz | Kendi hesabını açma, atanmış sınavları görme, sınava girme (sunucu süreli), sonucunu görme |
 
-## Veri modeli
+Kendi kendine kayıt olan herkes `Student` olur. `Admin` ve `Teacher` hesabını yalnızca yönetici açar.
 
-`Exam` 1-N `Question`, `Attempt` (öğrencinin sınava girişi) 1-N `Answer` (soruya verilen cevap). Kullanıcı ve roller Identity tablolarındadır (`AspNetUsers`, `AspNetRoles`).
+## Sınav akışı
+
+1. Öğretmen sınav oluşturur (taslak), soru ekler, derse kayıtlı öğrencilere atar ve yayına alır.
+2. Öğrenci "Sınava Başla" der; **deneme sunucuda oluşur**, bitiş zamanı sunucu hesaplar.
+3. Cevaplar şık seçildikçe AJAX ile kaydedilir. Sayfa yenilense de cevap ve kalan süre korunur.
+4. Süre dolunca ya da "Sınavı Bitir" ile sınav puanlanır. İki kez gönderim ikinci sonuç üretmez.
+5. Öğretmen sonuçları yayımlayana kadar öğrenci puanını göremez. Doğru cevaplar ayrıca öğretmenin iznine bağlıdır.
+6. Sınava öğrenci girdikten sonra sorular, ders ve geçme notu değişmez; sınav silinemez (geçmiş korunur).
 
 ## Hesaplar ve şifreler
 
-Şifreler **kodda ve GitHub'da yoktur**; Identity bunları PBKDF2 ile hash'leyip saklar. İlk açılışta şu kullanıcılar oluşur: `admin` (Admin), `ayse`, `mehmet`, `zeynep` (Student). Şifreleri sen belirlersin:
+Şifreler **kodda ve GitHub'da yoktur**; Identity bunları PBKDF2 ile hash'leyip saklar. İlk açılışta şu kullanıcılar oluşur: `admin`, `teacher`, `alice`, `bob`, `carol` (derslere kayıtlı), `dave` (hiçbir derse kayıtlı değil).
 
-`ExamPortal/appsettings.Development.example.json` dosyasını `appsettings.Development.json` adıyla kopyala ve `AdminPassword`, `StudentPassword` (en az 6 karakter) ve SQL şifresini doldur. Bu dosya `.gitignore` içindedir, GitHub'a gitmez.
+`ExamPortal/appsettings.Development.example.json` dosyasını `appsettings.Development.json` adıyla kopyalayıp `AdminPassword`, `TeacherPassword`, `StudentPassword` (en az 6 karakter) ve SQL şifresini doldur. Bu dosya `.gitignore` içindedir.
 
 ## Örnek veriler (Seed Data)
 
-Veritabanı boşsa uygulama açılırken 5 sınav (her birinde 5 soru, farklı süre/puan/aktiflik), 4 kullanıcı ve 6 örnek sınav sonucu eklenir (`Data/SeedData.cs`). Veri varsa tekrar eklemez.
+Veritabanı boşsa uygulama açılırken 3 rol, 6 kullanıcı, 2 ders, 5 sınav (her biri 5 soru), atamalar ve 6 örnek sonuç eklenir (`Data/SeedData.cs`). Veri varsa tekrar eklemez.
 
 ## Çalıştırma
 
@@ -31,52 +41,44 @@ Gereken: .NET 7 SDK (7.0.x) ve bir SQL Server.
 
 ### Windows (Visual Studio 2022)
 1. `ExamPortal.sln` dosyasını aç.
-2. `appsettings.Development.json` oluştur ve yalnızca şunu yaz: `{ "AdminPassword": "sifre1", "StudentPassword": "sifre2" }`. Bağlantı için `appsettings.json` içindeki **LocalDB** kullanılır.
+2. `appsettings.Development.json` oluştur: `{ "AdminPassword": "...", "TeacherPassword": "...", "StudentPassword": "..." }`. Bağlantı için `appsettings.json` içindeki **LocalDB** kullanılır.
 3. `F5` ile çalıştır. Migration otomatik uygulanır.
 
 ### macOS (VS Code + .NET CLI + Docker)
-LocalDB Mac'te çalışmaz; SQL Server Docker ile çalıştırılır.
-
 ```bash
 brew install colima docker
 colima start --arch aarch64 --vm-type vz --vz-rosetta --cpu 2 --memory 4
 docker run --platform linux/amd64 -e ACCEPT_EULA=Y -e "MSSQL_SA_PASSWORD=<guclu-sifre>" -p 1433:1433 --name exam-sql -d mcr.microsoft.com/mssql/server:2022-latest
 ```
-
-`appsettings.Development.json` içine bağlantıyı (`Server=localhost,1433;Database=ExamPortalDb;User Id=sa;Password=...;TrustServerCertificate=True`) ve iki şifreyi yaz, sonra:
-
+`appsettings.Development.json` içine bağlantıyı (`Server=localhost,1433;Database=ExamPortalDb;User Id=sa;Password=...;TrustServerCertificate=True`) ve üç şifreyi yaz, sonra:
 ```bash
 cd ExamPortal
 ASPNETCORE_ENVIRONMENT=Development dotnet run
 ```
-
 Tarayıcıda <http://localhost:5109> adresini aç.
-
-## Migration komutları
-
-```bash
-dotnet ef migrations add MigrationName
-dotnet ef database update
-```
 
 ## Klasör yapısı (ExamPortal/)
 
 | Klasör / dosya | Görevi |
 |---|---|
-| `Models/` | Tablolara karşılık gelen sınıflar: ApplicationUser, Exam, Question, Attempt, Answer |
-| `ViewModels/` | Ekranlar için veri taşıyan 5 sınıf: Login, Register, ExamQuestions, TakeExam, Dashboard |
-| `Data/` | `ApplicationDbContext` ve `SeedData` |
-| `Repositories/` | ExamRepository, QuestionRepository, AttemptRepository (GetList, GetById, Add, Update, Delete) |
-| `Controllers/` | Home, Account, Dashboard, Exam, Question, Attempt, Result |
+| `Models/` | Tablo sınıfları: ApplicationUser, Course, CourseEnrollment, Exam, ExamAssignment, Question, Attempt, Answer |
+| `ViewModels/` | Form ve ekran modelleri (Login, Register, UserForm, CourseForm, ExamForm, QuestionForm, TakeExam, ExamResults, Dashboard...) |
+| `Mapping/` | AutoMapper profili (Model <-> ViewModel) |
+| `Data/` | `ApplicationDbContext`, `SeedData`, claim fabrikası |
+| `Repositories/` | CourseRepository, ExamRepository, QuestionRepository, AttemptRepository |
+| `Controllers/` | Home, Account, Dashboard, User, Course, Exam, Question, Result, Attempt |
 | `Hubs/` | SignalR `ResultHub` |
-| `Views/` | Razor sayfaları |
-| `wwwroot/` | CSS, JS (AJAX ve SignalR), Bootstrap |
+| `Resources/` | Ekran metinleri (`SharedResource.resx`) |
+| `Views/`, `wwwroot/` | Razor sayfaları, CSS, JS, Bootstrap |
 
-## Güvenlik notları
+## Güvenlik
 
-- Şifreler PBKDF2 hash olarak saklanır (Identity).
-- Yetkilendirme rol bazlıdır: `[Authorize(Roles = "Admin")]`, `[Authorize(Roles = "Student")]`.
-- Tüm POST isteklerinde CSRF doğrulaması vardır; AJAX isteği de token gönderir.
-- Öğrenci yalnızca kendi sonucunu görebilir. Yönetici dışında kimse SignalR hub'ına bağlanamaz.
-- Doğru cevaplar sınav çözme sayfasına gönderilmez; puanlama sunucuda yapılır.
-- Bilinen sınır: sınav başlangıç saati formda taşınır, süre kontrolü buna dayanır.
+- Şifreler PBKDF2 hash (Identity). Pasif hesap giriş yapamaz, açık oturumu kapanır.
+- Rol bazlı `[Authorize]`; öğretmen yalnızca kendi ders/sınav/sorularına, öğrenci yalnızca kendisine atanmış sınavlara ve kendi denemesine ulaşır (sunucuda doğrulanır).
+- Tüm POST ve AJAX isteklerinde CSRF doğrulaması. Formlar ViewModel kullanır (overposting engeli).
+- Süre sunucu saatiyle doğrulanır (UTC). Sınav ekranına doğru cevap gönderilmez.
+- (ExamId, UserId) benzersiz indeksi çift başlatmayı ve çift gönderimi engeller.
+
+## Bilinen sınırlar
+
+Soru bankası yok (sorular sınava bağlı), yalnızca tek doğru seçenekli sorular, şık/soru karıştırma yok, e-posta ve şifre sıfırlama yok, CSV dışa aktarma yok, veritabanı çağrıları hocanın örneği gibi eşzamanlıdır (async değil). Windows/LocalDB/Visual Studio 2022 denenmedi.

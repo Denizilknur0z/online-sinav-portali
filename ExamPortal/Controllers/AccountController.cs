@@ -2,16 +2,19 @@ using ExamPortal.Models;
 using ExamPortal.ViewModels;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Localization;
 
 namespace ExamPortal.Controllers
 {
     public class AccountController : Controller
     {
+        private readonly IStringLocalizer<SharedResource> _localizer;
         private readonly UserManager<ApplicationUser> _userManager;
         private readonly SignInManager<ApplicationUser> _signInManager;
 
-        public AccountController(UserManager<ApplicationUser> userManager, SignInManager<ApplicationUser> signInManager)
+        public AccountController(IStringLocalizer<SharedResource> localizer, UserManager<ApplicationUser> userManager, SignInManager<ApplicationUser> signInManager)
         {
+            _localizer = localizer;
             _userManager = userManager;
             _signInManager = signInManager;
         }
@@ -29,19 +32,21 @@ namespace ExamPortal.Controllers
                 return View(model);
             }
 
-            // Şifre hash'i ile karşılaştırma Identity tarafından yapılır
-            var result = await _signInManager.PasswordSignInAsync(model.UserName, model.Password, false, false);
-            if (!result.Succeeded)
+            var user = await _userManager.FindByNameAsync(model.UserName);
+            if (user != null && !user.IsActive)
             {
-                ModelState.AddModelError("", "Kullanıcı adı veya şifre hatalı!");
+                ModelState.AddModelError("", _localizer["Msg_AccountInactive"].Value);
                 return View(model);
             }
 
-            var user = await _userManager.FindByNameAsync(model.UserName);
-            if (await _userManager.IsInRoleAsync(user, "Admin"))
+            // Identity compares the password with the stored hash
+            var result = await _signInManager.PasswordSignInAsync(model.UserName, model.Password, false, false);
+            if (!result.Succeeded)
             {
-                return RedirectToAction("Index", "Dashboard");
+                ModelState.AddModelError("", _localizer["Msg_LoginFailed"].Value);
+                return View(model);
             }
+
             return RedirectToAction("Index", "Home");
         }
 
@@ -50,7 +55,7 @@ namespace ExamPortal.Controllers
             return View();
         }
 
-        // Kayıt olan herkes Student rolünü alır; Admin yalnızca seed ile oluşur
+        // Everyone who registers becomes a Student; only an admin can create Admin and Teacher accounts
         [HttpPost]
         public async Task<IActionResult> Register(RegisterViewModel model)
         {
@@ -61,7 +66,7 @@ namespace ExamPortal.Controllers
 
             if (await _userManager.FindByNameAsync(model.UserName) != null)
             {
-                ModelState.AddModelError("", "Bu kullanıcı adı zaten alınmış!");
+                ModelState.AddModelError("", _localizer["Msg_UserNameTaken"].Value);
                 return View(model);
             }
 
@@ -69,18 +74,18 @@ namespace ExamPortal.Controllers
             {
                 UserName = model.UserName,
                 FullName = model.FullName,
-                StudentNumber = model.StudentNumber
+                StudentNumber = model.StudentNumber,
+                IsActive = true
             };
             var result = await _userManager.CreateAsync(user, model.Password);
             if (!result.Succeeded)
             {
-                // Kullanıcı adı kontrolü yukarıda yapıldı; burada kalan tek hata şifre kuralıdır
-                ModelState.AddModelError("", "Şifre en az 6 karakter olmalıdır!");
+                // The user name was checked above; the only remaining error is the password rule
+                ModelState.AddModelError("", _localizer["Msg_PasswordTooShort"].Value);
                 return View(model);
             }
 
             await _userManager.AddToRoleAsync(user, "Student");
-            await _userManager.AddClaimAsync(user, new System.Security.Claims.Claim("FullName", model.FullName));
             await _signInManager.SignInAsync(user, false);
             return RedirectToAction("Index", "Home");
         }

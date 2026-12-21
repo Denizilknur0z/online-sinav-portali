@@ -1,7 +1,7 @@
-/* Renk paleti: taş beyazı tonları */
+/* Color palette: stone-white tones */
 :root {
-    --menu-color: #ebe8e1;   /* menü: koyu taş beyazı */
-    --page-color: #f8f6f2;   /* sayfa zemini: açık taş beyazı */
+    --menu-color: #ebe8e1;   /* menu: darker stone white */
+    --page-color: #f8f6f2;   /* page background: lighter stone white */
     --line-color: #d9d4c9;
 }
 
@@ -33,11 +33,17 @@ body {
     border-bottom: 1px solid var(--line-color);
 }
 
-/* Aktif/Pasif butonu tıklanabilir görünsün */
-.status-button {
+/* Toggle buttons should look clickable */
+.toggle-button {
     cursor: pointer;
-    min-width: 70px;
+    min-width: 90px;
 }
-.status-button:hover {
+.toggle-button:hover {
     box-shadow: 0 0 0 3px rgba(13, 110, 253, 0.25);
+}
+
+/* On narrow screens the side menu moves to the top */
+@media (max-width: 768px) {
+    .layout-wrapper { flex-direction: column; }
+    .side-menu { width: 100%; min-height: auto; border-right: 0; border-bottom: 1px solid var(--line-color); }
 }

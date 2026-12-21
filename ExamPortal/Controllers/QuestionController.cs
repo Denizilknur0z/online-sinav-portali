@@ -1,26 +1,37 @@
+using AutoMapper;
 using ExamPortal.Models;
 using ExamPortal.Repositories;
 using ExamPortal.ViewModels;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Localization;
 
 namespace ExamPortal.Controllers
 {
-    [Authorize(Roles = "Admin")]
+    // Questions belong directly to an exam. A teacher manages only the questions of their own exams.
+    [Authorize(Roles = "Teacher")]
     public class QuestionController : Controller
     {
+        private readonly IStringLocalizer<SharedResource> _localizer;
         private readonly QuestionRepository _questionRepository;
         private readonly ExamRepository _examRepository;
+        private readonly UserManager<ApplicationUser> _userManager;
+        private readonly IMapper _mapper;
 
-        public QuestionController(QuestionRepository questionRepository, ExamRepository examRepository)
+        public QuestionController(IStringLocalizer<SharedResource> localizer, QuestionRepository questionRepository, ExamRepository examRepository,
+            UserManager<ApplicationUser> userManager, IMapper mapper)
         {
+            _localizer = localizer;
             _questionRepository = questionRepository;
             _examRepository = examRepository;
+            _userManager = userManager;
+            _mapper = mapper;
         }
 
         public IActionResult Index(int examId)
         {
-            var exam = _examRepository.GetById(examId);
+            var exam = GetOwnExam(examId);
             if (exam == null)
             {
                 return NotFound();
@@ -28,63 +39,81 @@ namespace ExamPortal.Controllers
             var model = new ExamQuestionsViewModel
             {
                 Exam = exam,
-                Questions = _questionRepository.GetListByExamId(examId)
+                Questions = _questionRepository.GetListByExamId(examId),
+                Locked = _examRepository.HasAttempts(examId)
             };
             return View(model);
         }
 
         public IActionResult Add(int examId)
         {
-            var exam = _examRepository.GetById(examId);
-            if (exam == null)
+            var exam = GetOwnExam(examId);
+            if (exam == null || _examRepository.HasAttempts(examId))
             {
                 return NotFound();
             }
             ViewBag.ExamTitle = exam.Title;
-            return View(new Question { ExamId = examId, CorrectOption = "A", Points = 10 });
+            return View(new QuestionFormViewModel { ExamId = examId, CorrectOption = "A", Points = 10 });
         }
 
         [HttpPost]
-        public IActionResult Add(Question model)
+        public IActionResult Add(QuestionFormViewModel model)
         {
+            var exam = GetOwnExam(model.ExamId);
+            if (exam == null || _examRepository.HasAttempts(model.ExamId))
+            {
+                return NotFound();
+            }
             if (!ModelState.IsValid)
             {
-                ViewBag.ExamTitle = _examRepository.GetById(model.ExamId)?.Title;
+                ViewBag.ExamTitle = exam.Title;
                 return View(model);
             }
-            _questionRepository.Add(model);
-            TempData["Message"] = "Soru eklendi.";
+            model.Id = 0;
+            _questionRepository.Add(_mapper.Map<Question>(model));
+            TempData["Message"] = _localizer["Msg_QuestionAdded"].Value;
             return RedirectToAction("Index", new { examId = model.ExamId });
         }
 
         public IActionResult Update(int id)
         {
             var question = _questionRepository.GetById(id);
-            if (question == null)
+            var exam = question == null ? null : GetOwnExam(question.ExamId);
+            if (exam == null || _examRepository.HasAttempts(exam.Id))
             {
                 return NotFound();
             }
-            ViewBag.ExamTitle = _examRepository.GetById(question.ExamId)?.Title;
-            return View(question);
+            ViewBag.ExamTitle = exam.Title;
+            return View(_mapper.Map<QuestionFormViewModel>(question));
         }
 
         [HttpPost]
-        public IActionResult Update(Question model)
+        public IActionResult Update(QuestionFormViewModel model)
         {
+            var question = _questionRepository.GetById(model.Id);
+            var exam = question == null ? null : GetOwnExam(question.ExamId);
+            if (exam == null || _examRepository.HasAttempts(exam.Id))
+            {
+                return NotFound();
+            }
             if (!ModelState.IsValid)
             {
-                ViewBag.ExamTitle = _examRepository.GetById(model.ExamId)?.Title;
+                ViewBag.ExamTitle = exam.Title;
+                model.ExamId = exam.Id;
                 return View(model);
             }
-            _questionRepository.Update(model);
-            TempData["Message"] = "Soru güncellendi.";
-            return RedirectToAction("Index", new { examId = model.ExamId });
+            model.ExamId = exam.Id;   // the exam a question belongs to cannot be changed from the form
+            _mapper.Map(model, question);
+            _questionRepository.Update(question);
+            TempData["Message"] = _localizer["Msg_QuestionUpdated"].Value;
+            return RedirectToAction("Index", new { examId = exam.Id });
         }
 
         public IActionResult Delete(int id)
         {
             var question = _questionRepository.GetById(id);
-            if (question == null)
+            var exam = question == null ? null : GetOwnExam(question.ExamId);
+            if (exam == null || _examRepository.HasAttempts(exam.Id))
             {
                 return NotFound();
             }
@@ -94,9 +123,25 @@ namespace ExamPortal.Controllers
         [HttpPost]
         public IActionResult Delete(Question model)
         {
-            _questionRepository.Delete(model.Id);
-            TempData["Message"] = "Soru silindi.";
-            return RedirectToAction("Index", new { examId = model.ExamId });
+            var question = _questionRepository.GetById(model.Id);
+            var exam = question == null ? null : GetOwnExam(question.ExamId);
+            if (exam == null || _examRepository.HasAttempts(exam.Id))
+            {
+                return NotFound();
+            }
+            _questionRepository.Delete(question.Id);
+            TempData["Message"] = _localizer["Msg_QuestionDeleted"].Value;
+            return RedirectToAction("Index", new { examId = exam.Id });
+        }
+
+        private Exam GetOwnExam(int examId)
+        {
+            var exam = _examRepository.GetById(examId);
+            if (exam == null || exam.Course.TeacherId != _userManager.GetUserId(User))
+            {
+                return null;
+            }
+            return exam;
         }
     }
 }

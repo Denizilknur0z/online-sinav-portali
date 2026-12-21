@@ -1,29 +1,39 @@
-@model Exam
-<div class="card shadow-sm col-lg-7">
-<div class="card-body">
+@model ExamFormViewModel
+@{
+    bool locked = ViewBag.Locked == true;
+}
+<div class="card shadow-sm col-lg-8"><div class="card-body">
+@if (locked)
+{
+    <div class="alert alert-warning">Bu sınava öğrenci girdiği için ders ve geçme notu değiştirilemez.</div>
+}
 <form asp-action="@ViewContext.RouteData.Values["action"]" method="post">
     <input type="hidden" asp-for="Id" />
     <div class="mb-3">
-        <label asp-for="Title" class="form-label"></label>
-        <input asp-for="Title" class="form-control" />
-        <span asp-validation-for="Title" class="text-danger"></span>
+        <label asp-for="CourseId" class="form-label"></label>
+        <select asp-for="CourseId" asp-items="Model.Courses" class="form-select" disabled="@locked"><option value="0">Seçiniz</option></select>
+        @if (locked) { <input type="hidden" asp-for="CourseId" /> }
+        <span asp-validation-for="CourseId" class="text-danger"></span>
     </div>
-    <div class="mb-3">
-        <label asp-for="Description" class="form-label"></label>
-        <textarea asp-for="Description" class="form-control" rows="3"></textarea>
-        <span asp-validation-for="Description" class="text-danger"></span>
+    <div class="mb-3"><label asp-for="Title" class="form-label"></label><input asp-for="Title" class="form-control" /><span asp-validation-for="Title" class="text-danger"></span></div>
+    <div class="mb-3"><label asp-for="Description" class="form-label"></label><textarea asp-for="Description" class="form-control" rows="2"></textarea><span asp-validation-for="Description" class="text-danger"></span></div>
+    <div class="row">
+        <div class="col-md-4 mb-3">
+            <label asp-for="ExamType" class="form-label"></label>
+            <select asp-for="ExamType" asp-items="Html.GetEnumSelectList<ExamType>()" class="form-select"></select>
+        </div>
+        <div class="col-md-4 mb-3"><label asp-for="DurationMinutes" class="form-label"></label><input asp-for="DurationMinutes" class="form-control" /><span asp-validation-for="DurationMinutes" class="text-danger"></span></div>
+        <div class="col-md-4 mb-3"><label asp-for="PassScore" class="form-label"></label><input asp-for="PassScore" class="form-control" readonly="@locked" /><span asp-validation-for="PassScore" class="text-danger"></span></div>
     </div>
-    <div class="mb-3">
-        <label asp-for="DurationMinutes" class="form-label"></label>
-        <input asp-for="DurationMinutes" class="form-control" />
-        <span asp-validation-for="DurationMinutes" class="text-danger"></span>
+    <div class="row">
+        <div class="col-md-6 mb-3"><label asp-for="StartAt" class="form-label"></label><input asp-for="StartAt" type="datetime-local" class="form-control" /><span asp-validation-for="StartAt" class="text-danger"></span></div>
+        <div class="col-md-6 mb-3"><label asp-for="EndAt" class="form-label"></label><input asp-for="EndAt" type="datetime-local" class="form-control" /><span asp-validation-for="EndAt" class="text-danger"></span></div>
     </div>
     <div class="form-check mb-3">
-        <input asp-for="IsActive" class="form-check-input" />
-        <label asp-for="IsActive" class="form-check-label"></label>
+        <input asp-for="ShowCorrectAnswers" class="form-check-input" />
+        <label asp-for="ShowCorrectAnswers" class="form-check-label"></label>
     </div>
     <button type="submit" class="btn btn-primary">Kaydet</button>
     <a class="btn btn-outline-secondary" asp-action="Index">Vazgeç</a>
 </form>
-</div>
-</div>
+</div></div>

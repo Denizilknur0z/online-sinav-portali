@@ -13,39 +13,55 @@ namespace ExamPortal.Repositories
             _context = context;
         }
 
-        public List<Exam> GetList()
+        // if teacherId is set, only exams of that teacher's courses are returned
+        public List<Exam> GetList(string teacherId = null, string search = null)
         {
-            return _context.Exams.Include(e => e.Questions).OrderByDescending(e => e.Id).ToList();
+            var query = _context.Exams.Include(e => e.Course).Include(e => e.Questions).AsQueryable();
+            if (teacherId != null)
+            {
+                query = query.Where(e => e.Course.TeacherId == teacherId);
+            }
+            if (!string.IsNullOrWhiteSpace(search))
+            {
+                query = query.Where(e => e.Title.Contains(search) || e.Course.Name.Contains(search));
+            }
+            return query.OrderByDescending(e => e.Id).ToList();
         }
 
-        public List<Exam> GetActiveList()
+        // Published exams assigned to the student
+        public List<Exam> GetAssignedList(string studentId)
         {
-            return _context.Exams.Include(e => e.Questions).Where(e => e.IsActive).OrderByDescending(e => e.Id).ToList();
+            return _context.Exams.Include(e => e.Course).Include(e => e.Questions)
+                .Where(e => e.IsActive && e.Assignments.Any(a => a.StudentId == studentId))
+                .OrderBy(e => e.StartAt).ToList();
         }
 
         public Exam GetById(int id)
         {
-            return _context.Exams.Include(e => e.Questions).FirstOrDefault(e => e.Id == id);
+            return _context.Exams.Include(e => e.Course).Include(e => e.Questions).FirstOrDefault(e => e.Id == id);
+        }
+
+        public bool HasAttempts(int examId)
+        {
+            return _context.Attempts.Any(a => a.ExamId == examId);
+        }
+
+        public bool IsAssigned(int examId, string studentId)
+        {
+            return _context.ExamAssignments.Any(a => a.ExamId == examId && a.StudentId == studentId);
         }
 
         public void Add(Exam model)
         {
-            model.CreatedAt = DateTime.Now;
+            model.CreatedAt = DateTime.UtcNow;
             _context.Exams.Add(model);
             _context.SaveChanges();
         }
 
         public void Update(Exam model)
         {
-            var exam = _context.Exams.Find(model.Id);
-            if (exam != null)
-            {
-                exam.Title = model.Title;
-                exam.Description = model.Description;
-                exam.DurationMinutes = model.DurationMinutes;
-                exam.IsActive = model.IsActive;
-                _context.SaveChanges();
-            }
+            // the model was loaded and updated in the controller (tracked), so saving is enough
+            _context.SaveChanges();
         }
 
         public void Delete(int id)
@@ -58,7 +74,7 @@ namespace ExamPortal.Repositories
             }
         }
 
-        // AJAX ile aktif/pasif değiştirir, yeni durumu döndürür
+        // AJAX: published / draft
         public bool? ToggleActive(int id)
         {
             var exam = _context.Exams.Find(id);
@@ -69,6 +85,36 @@ namespace ExamPortal.Repositories
             exam.IsActive = !exam.IsActive;
             _context.SaveChanges();
             return exam.IsActive;
+        }
+
+        // AJAX: publish / hide the results for students
+        public bool? ToggleResultsPublished(int id)
+        {
+            var exam = _context.Exams.Find(id);
+            if (exam == null)
+            {
+                return null;
+            }
+            exam.ResultsPublished = !exam.ResultsPublished;
+            _context.SaveChanges();
+            return exam.ResultsPublished;
+        }
+
+        public List<string> GetAssignedStudentIds(int examId)
+        {
+            return _context.ExamAssignments.Where(a => a.ExamId == examId).Select(a => a.StudentId).ToList();
+        }
+
+        // Replaces the assignments with the given student list
+        public void SetAssignments(int examId, List<string> studentIds)
+        {
+            var old = _context.ExamAssignments.Where(a => a.ExamId == examId).ToList();
+            _context.ExamAssignments.RemoveRange(old.Where(a => !studentIds.Contains(a.StudentId)));
+            foreach (var id in studentIds.Where(id => !old.Any(a => a.StudentId == id)))
+            {
+                _context.ExamAssignments.Add(new ExamAssignment { ExamId = examId, StudentId = id });
+            }
+            _context.SaveChanges();
         }
     }
 }

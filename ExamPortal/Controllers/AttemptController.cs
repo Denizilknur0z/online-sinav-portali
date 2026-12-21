@@ -1,3 +1,4 @@
+using AutoMapper;
 using ExamPortal.Hubs;
 using ExamPortal.Models;
 using ExamPortal.Repositories;
@@ -5,98 +6,214 @@ using ExamPortal.ViewModels;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Localization;
 using Microsoft.AspNetCore.SignalR;
 
 namespace ExamPortal.Controllers
 {
-    // Öğrenci arayüzü: sınava gir, sonucu gör
+    // Student interface: see assigned exams, take them, see the result
     [Authorize(Roles = "Student")]
     public class AttemptController : Controller
     {
+        private readonly IStringLocalizer<SharedResource> _localizer;
         private readonly ExamRepository _examRepository;
         private readonly AttemptRepository _attemptRepository;
         private readonly UserManager<ApplicationUser> _userManager;
         private readonly IHubContext<ResultHub> _hubContext;
+        private readonly IMapper _mapper;
 
-        public AttemptController(ExamRepository examRepository, AttemptRepository attemptRepository,
-            UserManager<ApplicationUser> userManager, IHubContext<ResultHub> hubContext)
+        public AttemptController(IStringLocalizer<SharedResource> localizer, ExamRepository examRepository, AttemptRepository attemptRepository,
+            UserManager<ApplicationUser> userManager, IHubContext<ResultHub> hubContext, IMapper mapper)
         {
+            _localizer = localizer;
             _examRepository = examRepository;
             _attemptRepository = attemptRepository;
             _userManager = userManager;
             _hubContext = hubContext;
+            _mapper = mapper;
         }
 
-        // Öğrencinin kendi sonuçları
+        // Upcoming, open, in-progress, completed and missed exams
         public IActionResult Index()
         {
-            var attempts = _attemptRepository.GetListByUserId(_userManager.GetUserId(User));
-            return View(attempts);
+            var userId = _userManager.GetUserId(User);
+            var now = DateTime.UtcNow;
+            var list = new List<StudentExamViewModel>();
+
+            foreach (var exam in _examRepository.GetAssignedList(userId))
+            {
+                var attempt = _attemptRepository.GetByUserAndExam(userId, exam.Id);
+                if (attempt != null && attempt.SubmittedAt == null && now > attempt.DeadlineAt)
+                {
+                    // An expired but unsubmitted attempt is finished automatically
+                    _attemptRepository.Finish(_attemptRepository.GetById(attempt.Id), exam);
+                    attempt = _attemptRepository.GetByUserAndExam(userId, exam.Id);
+                }
+
+                string state;
+                if (attempt != null) state = attempt.SubmittedAt != null ? "Completed" : "InProgress";
+                else if (now < exam.StartAt) state = "Upcoming";
+                else if (now > exam.EndAt) state = "Missed";
+                else state = "Open";
+
+                list.Add(new StudentExamViewModel { Exam = exam, Attempt = attempt, State = state });
+            }
+            return View(list);
         }
 
-        // Sınav çözme sayfası
+        // The server starts the attempt; the rules are checked here
+        [HttpPost]
+        public IActionResult Start(int examId)
+        {
+            var userId = _userManager.GetUserId(User);
+            var exam = _examRepository.GetById(examId);
+            if (exam == null || !exam.IsActive || !_examRepository.IsAssigned(examId, userId))
+            {
+                return NotFound();   // an unassigned student can neither see nor start the exam
+            }
+
+            var attempt = _attemptRepository.GetByUserAndExam(userId, examId);
+            if (attempt == null)
+            {
+                var now = DateTime.UtcNow;
+                if (now < exam.StartAt || now > exam.EndAt)
+                {
+                    TempData["Message"] = _localizer["Msg_ExamOutsideTimeRange"].Value;
+                    return RedirectToAction("Index");
+                }
+                if (exam.Questions.Count == 0)
+                {
+                    TempData["Message"] = _localizer["Msg_ExamNoQuestions"].Value;
+                    return RedirectToAction("Index");
+                }
+                attempt = _attemptRepository.Start(exam, userId);
+            }
+
+            // If already started, continue where it stopped; if finished, go to the result
+            if (attempt.SubmittedAt != null)
+            {
+                return RedirectToAction("Result", new { id = attempt.Id });
+            }
+            return RedirectToAction("Take", new { id = attempt.Id });
+        }
+
+        // Exam screen: the server calculates the remaining time, so a page refresh does not change it
         public IActionResult Take(int id)
         {
-            var exam = _examRepository.GetById(id);
-            if (exam == null || !exam.IsActive)
+            var attempt = GetOwnAttempt(id);
+            if (attempt == null)
             {
                 return NotFound();
             }
-            // Aynı sınava ikinci kez girilemez
-            if (_attemptRepository.HasAttempt(_userManager.GetUserId(User), id))
+            var exam = _examRepository.GetById(attempt.ExamId);
+            if (attempt.SubmittedAt != null)
             {
-                TempData["Message"] = "Bu sınava daha önce girdiniz.";
-                return RedirectToAction("Index");
+                return RedirectToAction("Result", new { id });
             }
-            return View(new TakeExamViewModel { Exam = exam, StartedAt = DateTime.Now });
+            if (DateTime.UtcNow > attempt.DeadlineAt)
+            {
+                _attemptRepository.Finish(attempt, exam);
+                return RedirectToAction("Result", new { id });
+            }
+
+            var model = new TakeExamViewModel
+            {
+                AttemptId = id,
+                Title = exam.Title,
+                RemainingSeconds = (int)(attempt.DeadlineAt - DateTime.UtcNow).TotalSeconds,
+                Questions = _mapper.Map<List<TakeQuestionViewModel>>(exam.Questions.OrderBy(q => q.Id).ToList())
+            };
+            foreach (var question in model.Questions)
+            {
+                question.Selected = attempt.Answers.FirstOrDefault(a => a.QuestionId == question.Id)?.SelectedOption;
+            }
+            return View(model);
         }
 
+        // AJAX autosave: an answer arriving after the deadline is rejected
         [HttpPost]
-        public async Task<IActionResult> Submit(int examId, DateTime startedAt)
+        public IActionResult SaveAnswer(int attemptId, int questionId, string option)
         {
-            var exam = _examRepository.GetById(examId);
-            var userId = _userManager.GetUserId(User);
-            if (exam == null || !exam.IsActive || _attemptRepository.HasAttempt(userId, examId))
+            var attempt = GetOwnAttempt(attemptId);
+            if (attempt == null)
             {
-                return RedirectToAction("Index");
+                return NotFound();
+            }
+            if (attempt.SubmittedAt != null || DateTime.UtcNow > attempt.DeadlineAt)
+            {
+                return StatusCode(409, new { message = _localizer["Msg_TimeUp"].Value });
+            }
+            var exam = _examRepository.GetById(attempt.ExamId);
+            if (!exam.Questions.Any(q => q.Id == questionId) || !(option == "A" || option == "B" || option == "C" || option == "D"))
+            {
+                return BadRequest(new { message = _localizer["Msg_InvalidAnswer"].Value });
+            }
+            _attemptRepository.SaveAnswer(attempt, questionId, option);
+            return Json(new { saved = true });
+        }
+
+        // Double submit creates no second result: a finished attempt goes straight to the result
+        [HttpPost]
+        public async Task<IActionResult> Submit(int id)
+        {
+            var attempt = GetOwnAttempt(id);
+            if (attempt == null)
+            {
+                return NotFound();
+            }
+            if (attempt.SubmittedAt != null)
+            {
+                return RedirectToAction("Result", new { id });
             }
 
-            // Süre + 1 dakika tolerans geçtiyse sınav kabul edilmez
-            if (DateTime.Now > startedAt.AddMinutes(exam.DurationMinutes + 1))
-            {
-                TempData["Message"] = "Süre dolduğu için sınav kabul edilmedi.";
-                return RedirectToAction("Index", "Home");
-            }
+            var exam = _examRepository.GetById(attempt.ExamId);
 
-            // Form alanları "answers[5]=B" şeklinde gelir: soru id 5, seçilen şık B
-            var answers = new Dictionary<int, string>();
-            foreach (var question in exam.Questions)
+            // Form answers (for any that were not autosaved) are accepted only before the deadline (5 s tolerance)
+            if (DateTime.UtcNow <= attempt.DeadlineAt.AddSeconds(5))
             {
-                string option = Request.Form["answers[" + question.Id + "]"];
-                if (option == "A" || option == "B" || option == "C" || option == "D")
+                foreach (var question in exam.Questions)
                 {
-                    answers[question.Id] = option;
+                    string option = Request.Form["answers[" + question.Id + "]"];
+                    if (option == "A" || option == "B" || option == "C" || option == "D")
+                    {
+                        _attemptRepository.SaveAnswer(attempt, question.Id, option);
+                    }
                 }
             }
 
-            var attempt = _attemptRepository.Submit(userId, exam, startedAt, answers);
+            _attemptRepository.Finish(_attemptRepository.GetById(id), exam);
 
-            // SignalR: yönetici paneline canlı bildirim gönder
+            // SignalR: live notification only to the course teacher
             var user = await _userManager.GetUserAsync(User);
-            await _hubContext.Clients.All.SendAsync("AttemptSubmitted", user.FullName, exam.Title, attempt.Score, attempt.TotalPoints);
+            var finished = _attemptRepository.GetById(id);
+            await _hubContext.Clients.User(exam.Course.TeacherId)
+                .SendAsync("AttemptSubmitted", user.FullName, exam.Title, finished.Score, finished.TotalPoints);
 
-            return RedirectToAction("Result", new { id = attempt.Id });
+            return RedirectToAction("Result", new { id });
         }
 
-        // Sonuç: soru başına doğru/yanlış ve puan
+        // Result: visible only if the teacher published it; correct answers need a separate permission
         public IActionResult Result(int id)
         {
             var attempt = _attemptRepository.GetDetailById(id);
-            if (attempt == null || attempt.UserId != _userManager.GetUserId(User))
+            if (attempt == null || attempt.UserId != _userManager.GetUserId(User) || attempt.SubmittedAt == null)
             {
                 return NotFound();
             }
+            ViewBag.Published = attempt.Exam.ResultsPublished;
+            ViewBag.ShowCorrect = attempt.Exam.ResultsPublished && attempt.Exam.ShowCorrectAnswers;
             return View(attempt);
+        }
+
+        // Another student's attempt cannot be accessed
+        private Attempt GetOwnAttempt(int id)
+        {
+            var attempt = _attemptRepository.GetById(id);
+            if (attempt == null || attempt.UserId != _userManager.GetUserId(User))
+            {
+                return null;
+            }
+            return attempt;
         }
     }
 }

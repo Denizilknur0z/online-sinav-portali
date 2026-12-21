@@ -3,12 +3,9 @@
     ViewData["Title"] = "Soruyu Sil";
 }
 <h2 class="mb-3">Soruyu Sil</h2>
-<div class="alert alert-danger col-lg-7">
-    "<strong>@Model.Text</strong>" sorusu ve bu soruya verilmiş cevaplar silinecek. Emin misiniz?
-</div>
+<div class="alert alert-danger col-lg-7">"<strong>@Model.Text</strong>" sorusu silinecek. Emin misiniz?</div>
 <form asp-action="Delete" method="post">
     <input type="hidden" asp-for="Id" />
-    <input type="hidden" asp-for="ExamId" />
     <button type="submit" class="btn btn-danger">Evet, Sil</button>
     <a class="btn btn-outline-secondary" asp-action="Index" asp-route-examId="@Model.ExamId">Vazgeç</a>
 </form>

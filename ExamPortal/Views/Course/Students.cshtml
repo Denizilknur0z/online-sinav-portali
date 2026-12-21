@@ -1,0 +1,59 @@
+@model CourseStudentsViewModel
+@{
+    ViewData["Title"] = "Ders Öğrencileri";
+    bool isAdmin = User.IsInRole("Admin");
+}
+
+<div class="d-flex justify-content-between mb-3">
+    <h2>@Model.Course.Code - @Model.Course.Name</h2>
+    <a class="btn btn-outline-secondary btn-sm align-self-start" asp-action="Index">Derslere dön</a>
+</div>
+
+@if (isAdmin)
+{
+    <form asp-action="AddStudent" asp-route-id="@Model.Course.Id" method="post" class="row mb-3">
+        <div class="col-md-6">
+            <select name="studentId" class="form-select">
+                <option value="">Derse eklenecek öğrenci seçin</option>
+                @foreach (var student in Model.Available)
+                {
+                    <option value="@student.Id">@student.FullName (@student.StudentNumber)</option>
+                }
+            </select>
+        </div>
+        <div class="col-auto"><button class="btn btn-primary">Ekle</button></div>
+    </form>
+}
+
+@if (!Model.Enrolled.Any())
+{
+    <div class="alert alert-secondary">Bu derse kayıtlı öğrenci yok.</div>
+}
+else
+{
+    <div class="card shadow-sm table-responsive">
+    <table class="table table-hover align-middle mb-0">
+        <thead><tr><th>Ad soyad</th><th>Numara</th><th>Kullanıcı adı</th><th></th></tr></thead>
+        <tbody>
+        @foreach (var student in Model.Enrolled)
+        {
+            <tr>
+                <td>@student.FullName</td>
+                <td>@student.StudentNumber</td>
+                <td>@student.UserName</td>
+                <td class="text-end">
+                    @if (isAdmin)
+                    {
+                        <form asp-action="RemoveStudent" asp-route-id="@Model.Course.Id" method="post" class="d-inline"
+                              onsubmit="return confirm('Öğrenci dersten çıkarılsın mı?');">
+                            <input type="hidden" name="studentId" value="@student.Id" />
+                            <button class="btn btn-outline-danger btn-sm">Çıkar</button>
+                        </form>
+                    }
+                </td>
+            </tr>
+        }
+        </tbody>
+    </table>
+    </div>
+}

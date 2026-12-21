@@ -1,29 +1,39 @@
-@model List<Attempt>
+@model ExamResultsViewModel
 @{
     ViewData["Title"] = "Sonuçlar";
 }
 
-<h2 class="mb-3">Öğrenci Sonuçları</h2>
+<div class="d-flex justify-content-between mb-3">
+    <h2>@Model.Exam.Title - Sonuçlar</h2>
+    <a class="btn btn-outline-secondary btn-sm align-self-start" asp-controller="Exam" asp-action="Index">Sınavlara dön</a>
+</div>
 
-@if (!Model.Any())
+<div class="row mb-3">
+    <div class="col-6 col-md-3 mb-2"><div class="card shadow-sm"><div class="card-body"><div class="text-muted">Katılan</div><div class="fs-3">@Model.Submitted.Count</div></div></div></div>
+    <div class="col-6 col-md-3 mb-2"><div class="card shadow-sm"><div class="card-body"><div class="text-muted">Ortalama puan</div><div class="fs-3">@Model.Average</div></div></div></div>
+    <div class="col-6 col-md-3 mb-2"><div class="card shadow-sm"><div class="card-body"><div class="text-muted">En düşük / en yüksek</div><div class="fs-3">@Model.Min / @Model.Max</div></div></div></div>
+    <div class="col-6 col-md-3 mb-2"><div class="card shadow-sm"><div class="card-body"><div class="text-muted">Geçme oranı</div><div class="fs-3">%@Model.PassRate</div></div></div></div>
+</div>
+
+<h5>Katılanlar</h5>
+@if (!Model.Submitted.Any())
 {
-    <div class="alert alert-secondary">Henüz sınava giren öğrenci yok.</div>
+    <div class="alert alert-secondary">Henüz sınavı bitiren öğrenci yok.</div>
 }
 else
 {
-    <div class="card shadow-sm">
+    <div class="card shadow-sm table-responsive mb-4">
     <table class="table table-hover align-middle mb-0">
-        <thead><tr><th>Öğrenci</th><th>No</th><th>Sınav</th><th>Tarih</th><th>Puan</th><th>Başarı</th><th></th></tr></thead>
+        <thead><tr><th>Öğrenci</th><th>No</th><th>Teslim</th><th>Puan</th><th>Durum</th><th></th></tr></thead>
         <tbody>
-        @foreach (var attempt in Model)
+        @foreach (var attempt in Model.Submitted)
         {
             <tr>
                 <td>@attempt.User.FullName</td>
                 <td>@attempt.User.StudentNumber</td>
-                <td>@attempt.Exam.Title</td>
-                <td>@attempt.FinishedAt?.ToString("dd.MM.yyyy HH:mm")</td>
+                <td>@attempt.SubmittedAt?.ToLocalTime().ToString("dd.MM.yyyy HH:mm")</td>
                 <td>@attempt.Score / @attempt.TotalPoints</td>
-                <td>%@(attempt.TotalPoints == 0 ? 0 : attempt.Score * 100 / attempt.TotalPoints)</td>
+                <td>@if (attempt.Passed) { <span class="badge bg-success">Geçti</span> } else { <span class="badge bg-danger">Kaldı</span> }</td>
                 <td class="text-end"><a class="btn btn-outline-primary btn-sm" asp-action="Detail" asp-route-id="@attempt.Id">Detay</a></td>
             </tr>
         }
@@ -31,3 +41,16 @@ else
     </table>
     </div>
 }
+
+<div class="row">
+    <div class="col-md-6">
+        <h5>Devam edenler</h5>
+        @if (!Model.InProgress.Any()) { <div class="text-muted small">Yok.</div> }
+        <ul>@foreach (var attempt in Model.InProgress) { <li>@attempt.User.FullName</li> }</ul>
+    </div>
+    <div class="col-md-6">
+        <h5>Katılmayanlar</h5>
+        @if (!Model.NotParticipated.Any()) { <div class="text-muted small">Yok.</div> }
+        <ul>@foreach (var student in Model.NotParticipated) { <li>@student.FullName (@student.StudentNumber)</li> }</ul>
+    </div>
+</div>

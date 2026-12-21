@@ -1,0 +1,15 @@
+@model CourseFormViewModel
+<div class="card shadow-sm col-lg-6"><div class="card-body">
+<form asp-action="@ViewContext.RouteData.Values["action"]" method="post">
+    <input type="hidden" asp-for="Id" />
+    <div class="mb-3"><label asp-for="Code" class="form-label"></label><input asp-for="Code" class="form-control" /><span asp-validation-for="Code" class="text-danger"></span></div>
+    <div class="mb-3"><label asp-for="Name" class="form-label"></label><input asp-for="Name" class="form-control" /><span asp-validation-for="Name" class="text-danger"></span></div>
+    <div class="mb-3">
+        <label asp-for="TeacherId" class="form-label"></label>
+        <select asp-for="TeacherId" asp-items="Model.Teachers" class="form-select"><option value="">Seçiniz</option></select>
+        <span asp-validation-for="TeacherId" class="text-danger"></span>
+    </div>
+    <button type="submit" class="btn btn-primary">Kaydet</button>
+    <a class="btn btn-outline-secondary" asp-action="Index">Vazgeç</a>
+</form>
+</div></div>

@@ -13,62 +13,109 @@ namespace ExamPortal.Repositories
             _context = context;
         }
 
-        public List<Attempt> GetList()
+        public List<Attempt> GetListByExamId(int examId)
         {
-            return _context.Attempts.Include(a => a.Exam).Include(a => a.User)
-                .OrderByDescending(a => a.FinishedAt).ToList();
+            return _context.Attempts.Include(a => a.User).Where(a => a.ExamId == examId)
+                .OrderBy(a => a.User.FullName).ToList();
         }
 
         public List<Attempt> GetListByUserId(string userId)
         {
-            return _context.Attempts.Include(a => a.Exam).Where(a => a.UserId == userId)
-                .OrderByDescending(a => a.FinishedAt).ToList();
+            return _context.Attempts.Where(a => a.UserId == userId).ToList();
         }
 
-        // Cevaplar, sorular ve öğrenci ile birlikte getirir (sonuç detayı için)
+        public Attempt GetByUserAndExam(string userId, int examId)
+        {
+            return _context.Attempts.FirstOrDefault(a => a.UserId == userId && a.ExamId == examId);
+        }
+
+        // Loads the attempt together with answers, questions, exam and student
         public Attempt GetDetailById(int id)
         {
-            return _context.Attempts.Include(a => a.Exam).Include(a => a.User)
+            return _context.Attempts.Include(a => a.Exam).ThenInclude(e => e.Course)
+                .Include(a => a.User)
                 .Include(a => a.Answers).ThenInclude(x => x.Question)
                 .FirstOrDefault(a => a.Id == id);
         }
 
-        public bool HasAttempt(string userId, int examId)
+        public Attempt GetById(int id)
         {
-            return _context.Attempts.Any(a => a.UserId == userId && a.ExamId == examId);
+            return _context.Attempts.Include(a => a.Answers).FirstOrDefault(a => a.Id == id);
         }
 
-        // Sınavı puanlar: her soruyu doğru cevapla karşılaştırır, puanı toplar
-        public Attempt Submit(string userId, Exam exam, DateTime startedAt, Dictionary<int, string> selected)
+        // The server creates the attempt. Personal deadline: the earlier of duration end and exam close.
+        // (ExamId, UserId) is unique, so a double click cannot create a second attempt.
+        public Attempt Start(Exam exam, string userId)
         {
-            var attempt = new Attempt
+            var now = DateTime.UtcNow;
+            var deadline = now.AddMinutes(exam.DurationMinutes);
+            if (exam.EndAt < deadline)
             {
-                ExamId = exam.Id,
-                UserId = userId,
-                StartedAt = startedAt,
-                FinishedAt = DateTime.Now,
-                Answers = new List<Answer>()
-            };
-
-            foreach (var question in exam.Questions)
-            {
-                selected.TryGetValue(question.Id, out string option);
-                bool correct = option == question.CorrectOption;
-                int earned = correct ? question.Points : 0;
-                attempt.Answers.Add(new Answer
-                {
-                    QuestionId = question.Id,
-                    SelectedOption = option,
-                    IsCorrect = correct,
-                    EarnedPoints = earned
-                });
-                attempt.Score += earned;
-                attempt.TotalPoints += question.Points;
+                deadline = exam.EndAt;
             }
 
+            var attempt = new Attempt { ExamId = exam.Id, UserId = userId, StartedAt = now, DeadlineAt = deadline };
             _context.Attempts.Add(attempt);
+            try
+            {
+                _context.SaveChanges();
+                return attempt;
+            }
+            catch (DbUpdateException)
+            {
+                // Another request created it at the same time: return that one
+                _context.Entry(attempt).State = EntityState.Detached;
+                return GetByUserAndExam(userId, exam.Id);
+            }
+        }
+
+        // AJAX autosave: adds or updates the answer
+        public void SaveAnswer(Attempt attempt, int questionId, string option)
+        {
+            var answer = attempt.Answers.FirstOrDefault(a => a.QuestionId == questionId);
+            if (answer == null)
+            {
+                answer = new Answer { AttemptId = attempt.Id, QuestionId = questionId };
+                _context.Answers.Add(answer);
+            }
+            answer.SelectedOption = option;
             _context.SaveChanges();
-            return attempt;
+        }
+
+        // Finishes and grades the attempt. Does nothing if already finished (double submit creates no second result).
+        public void Finish(Attempt attempt, Exam exam)
+        {
+            if (attempt.SubmittedAt != null)
+            {
+                return;
+            }
+
+            attempt.Score = 0;
+            attempt.TotalPoints = 0;
+            foreach (var question in exam.Questions)
+            {
+                var answer = attempt.Answers.FirstOrDefault(a => a.QuestionId == question.Id);
+                if (answer == null)
+                {
+                    answer = new Answer { AttemptId = attempt.Id, QuestionId = question.Id };
+                    _context.Answers.Add(answer);
+                }
+                answer.IsCorrect = answer.SelectedOption != null && answer.SelectedOption == question.CorrectOption;
+                answer.EarnedPoints = answer.IsCorrect ? question.Points : 0;
+                attempt.Score += answer.EarnedPoints;
+                attempt.TotalPoints += question.Points;
+            }
+            attempt.Passed = attempt.TotalPoints > 0 && attempt.Score * 100 >= exam.PassScore * attempt.TotalPoints;
+            attempt.SubmittedAt = DateTime.UtcNow;
+
+            try
+            {
+                _context.SaveChanges();
+            }
+            catch (DbUpdateException)
+            {
+                // Concurrent second finish request: the result was already written
+            }
         }
     }
 }

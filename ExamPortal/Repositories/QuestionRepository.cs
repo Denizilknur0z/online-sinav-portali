@@ -30,18 +30,8 @@ namespace ExamPortal.Repositories
 
         public void Update(Question model)
         {
-            var question = _context.Questions.Find(model.Id);
-            if (question != null)
-            {
-                question.Text = model.Text;
-                question.OptionA = model.OptionA;
-                question.OptionB = model.OptionB;
-                question.OptionC = model.OptionC;
-                question.OptionD = model.OptionD;
-                question.CorrectOption = model.CorrectOption;
-                question.Points = model.Points;
-                _context.SaveChanges();
-            }
+            // the model was loaded and updated in the controller (tracked), so saving is enough
+            _context.SaveChanges();
         }
 
         public void Delete(int id)
@@ -49,8 +39,6 @@ namespace ExamPortal.Repositories
             var question = _context.Questions.Find(id);
             if (question != null)
             {
-                // Bu soruya verilmiş cevaplar da silinir (veritabanı kısıtı için)
-                _context.Answers.RemoveRange(_context.Answers.Where(a => a.QuestionId == id));
                 _context.Questions.Remove(question);
                 _context.SaveChanges();
             }

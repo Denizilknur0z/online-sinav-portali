@@ -1,0 +1,27 @@
+@model List<(ExamPortal.Models.ApplicationUser User, string Role)>
+@{
+    ViewData["Title"] = "Kullanıcılar";
+}
+
+<div class="d-flex justify-content-between mb-3">
+    <h2>Kullanıcılar</h2>
+    <div><a class="btn btn-primary btn-sm" asp-action="Add">Yeni Kullanıcı</a></div>
+</div>
+
+<div class="row mb-3">
+    <div class="col-md-6"><input id="search" class="form-control" placeholder="Ad, kullanıcı adı veya numara ara..." /></div>
+    <div class="col-md-3">
+        <select id="role" class="form-select">
+            <option value="">Tüm roller</option>
+            <option value="Teacher">Öğretmen</option>
+            <option value="Student">Öğrenci</option>
+        </select>
+    </div>
+</div>
+
+<div id="userTable"><partial name="_UserTable" model="Model" /></div>
+
+@section Scripts {
+    <script src="~/js/toggle-button.js"></script>
+    <script src="~/js/user-search.js"></script>
+}

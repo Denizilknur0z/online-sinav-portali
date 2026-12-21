@@ -1,44 +1,81 @@
-@model List<Exam>
+@model List<ExamListItemViewModel>
 @{
     ViewData["Title"] = "Sınavlar";
+    bool isTeacher = User.IsInRole("Teacher");
 }
 
 <div class="d-flex justify-content-between mb-3">
     <h2>Sınavlar</h2>
-    <div><a class="btn btn-primary btn-sm" asp-action="Add">Yeni Sınav</a></div>
-</div>
-
-@* AJAX isteği için CSRF anahtarını sayfaya koyar *@
-<form id="antiForgery">@Html.AntiForgeryToken()</form>
-
-<div class="card shadow-sm">
-<table class="table table-hover align-middle mb-0">
-    <thead>
-        <tr><th>Başlık</th><th>Süre</th><th>Soru</th><th>Toplam puan</th><th>Durum</th><th></th></tr>
-    </thead>
-    <tbody>
-    @foreach (var exam in Model)
+    @if (isTeacher)
     {
-        <tr>
-            <td>@exam.Title</td>
-            <td>@exam.DurationMinutes dk</td>
-            <td>@exam.Questions.Count</td>
-            <td>@exam.Questions.Sum(q => q.Points)</td>
-            <td>
-                <button type="button" data-id="@exam.Id"
-                        class="btn btn-sm status-button @(exam.IsActive ? "btn-success" : "btn-secondary")">@(exam.IsActive ? "Aktif" : "Pasif")</button>
-            </td>
-            <td class="text-end">
-                <a class="btn btn-outline-primary btn-sm" asp-controller="Question" asp-action="Index" asp-route-examId="@exam.Id">Sorular</a>
-                <a class="btn btn-outline-secondary btn-sm" asp-action="Update" asp-route-id="@exam.Id">Düzenle</a>
-                <a class="btn btn-outline-danger btn-sm" asp-action="Delete" asp-route-id="@exam.Id">Sil</a>
-            </td>
-        </tr>
+        <div><a class="btn btn-primary btn-sm" asp-action="Add">Yeni Sınav</a></div>
     }
-    </tbody>
-</table>
 </div>
+
+<form method="get" class="row mb-3">
+    <div class="col-md-6"><input name="search" value="@ViewBag.Search" class="form-control" placeholder="Sınav veya ders ara..." /></div>
+    <div class="col-auto"><button class="btn btn-outline-primary">Ara</button></div>
+</form>
+
+@if (!Model.Any())
+{
+    <div class="alert alert-secondary">Sınav bulunamadı.</div>
+}
+else
+{
+    <div class="card shadow-sm table-responsive">
+    <table class="table table-hover align-middle mb-0">
+        <thead>
+            <tr><th>Sınav</th><th>Tür</th><th>Zaman aralığı</th><th>Süre</th><th>Soru / Puan</th><th>Yayın</th><th>Sonuçlar</th><th></th></tr>
+        </thead>
+        <tbody>
+        @foreach (var exam in Model)
+        {
+            <tr>
+                <td>@exam.Title<div class="small text-muted">@exam.CourseName</div></td>
+                <td>@L["ExamType_" + exam.ExamType]</td>
+                <td class="small">@exam.StartAt.ToString("dd.MM.yyyy HH:mm")<br />@exam.EndAt.ToString("dd.MM.yyyy HH:mm")</td>
+                <td>@exam.DurationMinutes dk</td>
+                <td>@exam.QuestionCount / @exam.TotalPoints</td>
+                <td>
+                    @if (isTeacher)
+                    {
+                        <button type="button" data-id="@exam.Id" data-url="/Exam/ToggleActive" data-on="Yayında" data-off="Taslak"
+                                class="btn btn-sm toggle-button @(exam.IsActive ? "btn-success" : "btn-secondary")">@(exam.IsActive ? "Yayında" : "Taslak")</button>
+                    }
+                    else
+                    {
+                        <span class="badge @(exam.IsActive ? "bg-success" : "bg-secondary")">@(exam.IsActive ? "Yayında" : "Taslak")</span>
+                    }
+                </td>
+                <td>
+                    @if (isTeacher)
+                    {
+                        <button type="button" data-id="@exam.Id" data-url="/Exam/TogglePublish" data-on="Yayımlandı" data-off="Gizli"
+                                class="btn btn-sm toggle-button @(exam.ResultsPublished ? "btn-success" : "btn-secondary")">@(exam.ResultsPublished ? "Yayımlandı" : "Gizli")</button>
+                    }
+                    else
+                    {
+                        <span class="badge @(exam.ResultsPublished ? "bg-success" : "bg-secondary")">@(exam.ResultsPublished ? "Yayımlandı" : "Gizli")</span>
+                    }
+                </td>
+                <td class="text-end text-nowrap">
+                    <a class="btn btn-outline-primary btn-sm" asp-controller="Result" asp-action="Index" asp-route-examId="@exam.Id">Sonuçlar</a>
+                    @if (isTeacher)
+                    {
+                        <a class="btn btn-outline-primary btn-sm" asp-controller="Question" asp-action="Index" asp-route-examId="@exam.Id">Sorular</a>
+                        <a class="btn btn-outline-primary btn-sm" asp-action="Assign" asp-route-id="@exam.Id">Ata</a>
+                        <a class="btn btn-outline-secondary btn-sm" asp-action="Update" asp-route-id="@exam.Id">Düzenle</a>
+                        <a class="btn btn-outline-danger btn-sm" asp-action="Delete" asp-route-id="@exam.Id">Sil</a>
+                    }
+                </td>
+            </tr>
+        }
+        </tbody>
+    </table>
+    </div>
+}
 
 @section Scripts {
-    <script src="~/js/exam-status.js"></script>
+    <script src="~/js/toggle-button.js"></script>
 }

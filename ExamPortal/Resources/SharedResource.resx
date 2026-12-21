@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Field_UserName" xml:space="preserve"><value>Kullanıcı adı</value></data>
+  <data name="Field_Password" xml:space="preserve"><value>Şifre</value></data>
+  <data name="Field_ConfirmPassword" xml:space="preserve"><value>Şifre tekrar</value></data>
+  <data name="Field_FullName" xml:space="preserve"><value>Ad soyad</value></data>
+  <data name="Field_StudentNumber" xml:space="preserve"><value>Öğrenci numarası</value></data>
+  <data name="Field_Role" xml:space="preserve"><value>Rol</value></data>
+  <data name="Field_CourseCode" xml:space="preserve"><value>Ders kodu</value></data>
+  <data name="Field_CourseName" xml:space="preserve"><value>Ders adı</value></data>
+  <data name="Field_Teacher" xml:space="preserve"><value>Öğretmen</value></data>
+  <data name="Field_Course" xml:space="preserve"><value>Ders</value></data>
+  <data name="Field_Title" xml:space="preserve"><value>Başlık</value></data>
+  <data name="Field_Description" xml:space="preserve"><value>Açıklama</value></data>
+  <data name="Field_ExamType" xml:space="preserve"><value>Sınav türü</value></data>
+  <data name="Field_StartAt" xml:space="preserve"><value>Başlangıç</value></data>
+  <data name="Field_EndAt" xml:space="preserve"><value>Bitiş</value></data>
+  <data name="Field_Duration" xml:space="preserve"><value>Süre (dakika)</value></data>
+  <data name="Field_PassScore" xml:space="preserve"><value>Geçme notu (%)</value></data>
+  <data name="Field_ShowCorrect" xml:space="preserve"><value>Yayımlanan sonuçta doğru cevaplar gösterilsin</value></data>
+  <data name="Field_QuestionText" xml:space="preserve"><value>Soru</value></data>
+  <data name="Field_OptionA" xml:space="preserve"><value>A şıkkı</value></data>
+  <data name="Field_OptionB" xml:space="preserve"><value>B şıkkı</value></data>
+  <data name="Field_OptionC" xml:space="preserve"><value>C şıkkı</value></data>
+  <data name="Field_OptionD" xml:space="preserve"><value>D şıkkı</value></data>
+  <data name="Field_CorrectOption" xml:space="preserve"><value>Doğru şık</value></data>
+  <data name="Field_Points" xml:space="preserve"><value>Puan</value></data>
+  <data name="Error_UserNameRequired" xml:space="preserve"><value>Kullanıcı adı giriniz!</value></data>
+  <data name="Error_PasswordRequired" xml:space="preserve"><value>Şifre giriniz!</value></data>
+  <data name="Error_FullNameRequired" xml:space="preserve"><value>Ad soyad giriniz!</value></data>
+  <data name="Error_StudentNumberRequired" xml:space="preserve"><value>Öğrenci numarası giriniz!</value></data>
+  <data name="Error_PasswordMismatch" xml:space="preserve"><value>Şifreler aynı değil!</value></data>
+  <data name="Error_RoleRequired" xml:space="preserve"><value>Rol seçiniz!</value></data>
+  <data name="Error_CodeRequired" xml:space="preserve"><value>Ders kodu giriniz!</value></data>
+  <data name="Error_CodeTooLong" xml:space="preserve"><value>Ders kodu en fazla 20 karakter olabilir!</value></data>
+  <data name="Error_CourseNameRequired" xml:space="preserve"><value>Ders adı giriniz!</value></data>
+  <data name="Error_CourseNameTooLong" xml:space="preserve"><value>Ders adı en fazla 100 karakter olabilir!</value></data>
+  <data name="Error_TeacherRequired" xml:space="preserve"><value>Öğretmen seçiniz!</value></data>
+  <data name="Error_CourseRequired" xml:space="preserve"><value>Ders seçiniz!</value></data>
+  <data name="Error_TitleRequired" xml:space="preserve"><value>Başlık giriniz!</value></data>
+  <data name="Error_TitleTooLong" xml:space="preserve"><value>Başlık en fazla 100 karakter olabilir!</value></data>
+  <data name="Error_DescriptionTooLong" xml:space="preserve"><value>Açıklama en fazla 500 karakter olabilir!</value></data>
+  <data name="Error_StartRequired" xml:space="preserve"><value>Başlangıç zamanını giriniz!</value></data>
+  <data name="Error_EndRequired" xml:space="preserve"><value>Bitiş zamanını giriniz!</value></data>
+  <data name="Error_DurationRange" xml:space="preserve"><value>Süre 1 ile 300 dakika arasında olmalıdır!</value></data>
+  <data name="Error_PassScoreRange" xml:space="preserve"><value>Geçme notu 0 ile 100 arasında olmalıdır!</value></data>
+  <data name="Error_EndBeforeStart" xml:space="preserve"><value>Bitiş zamanı başlangıçtan sonra olmalıdır!</value></data>
+  <data name="Error_QuestionTextRequired" xml:space="preserve"><value>Soru metni giriniz!</value></data>
+  <data name="Error_OptionARequired" xml:space="preserve"><value>A şıkkını giriniz!</value></data>
+  <data name="Error_OptionBRequired" xml:space="preserve"><value>B şıkkını giriniz!</value></data>
+  <data name="Error_OptionCRequired" xml:space="preserve"><value>C şıkkını giriniz!</value></data>
+  <data name="Error_OptionDRequired" xml:space="preserve"><value>D şıkkını giriniz!</value></data>
+  <data name="Error_CorrectRequired" xml:space="preserve"><value>Doğru şıkkı seçiniz!</value></data>
+  <data name="Error_CorrectInvalid" xml:space="preserve"><value>Doğru şık A, B, C veya D olmalıdır!</value></data>
+  <data name="Error_PointsRange" xml:space="preserve"><value>Puan 1 ile 100 arasında olmalıdır!</value></data>
+  <data name="Msg_AccountInactive" xml:space="preserve"><value>Hesabınız pasif durumda. Yöneticiyle iletişime geçin.</value></data>
+  <data name="Msg_LoginFailed" xml:space="preserve"><value>Kullanıcı adı veya şifre hatalı!</value></data>
+  <data name="Msg_UserNameTaken" xml:space="preserve"><value>Bu kullanıcı adı zaten alınmış!</value></data>
+  <data name="Msg_PasswordTooShort" xml:space="preserve"><value>Şifre en az 6 karakter olmalıdır!</value></data>
+  <data name="Msg_RoleInvalid" xml:space="preserve"><value>Rol Teacher veya Student olmalıdır!</value></data>
+  <data name="Msg_UserCreated" xml:space="preserve"><value>Kullanıcı oluşturuldu.</value></data>
+  <data name="Msg_UserUpdated" xml:space="preserve"><value>Kullanıcı güncellendi.</value></data>
+  <data name="Msg_CourseCodeTaken" xml:space="preserve"><value>Bu ders kodu zaten kullanılıyor!</value></data>
+  <data name="Msg_CourseAdded" xml:space="preserve"><value>Ders eklendi.</value></data>
+  <data name="Msg_CourseUpdated" xml:space="preserve"><value>Ders güncellendi.</value></data>
+  <data name="Msg_CourseStatusChanged" xml:space="preserve"><value>Ders durumu değiştirildi.</value></data>
+  <data name="Msg_ExamAdded" xml:space="preserve"><value>Sınav eklendi. Soru ekleyip öğrencilere atadıktan sonra yayına alın.</value></data>
+  <data name="Msg_ExamUpdated" xml:space="preserve"><value>Sınav güncellendi.</value></data>
+  <data name="Msg_ExamHasAttempts" xml:space="preserve"><value>Bu sınava öğrenci girdiği için silinemez. Sınavı yayından kaldırabilirsiniz.</value></data>
+  <data name="Msg_ExamDeleted" xml:space="preserve"><value>Sınav silindi.</value></data>
+  <data name="Msg_Assigned" xml:space="preserve"><value>{0} öğrenciye atandı.</value></data>
+  <data name="Msg_InvalidCourse" xml:space="preserve"><value>Geçerli bir ders seçiniz!</value></data>
+  <data name="Msg_ExamOutsideTimeRange" xml:space="preserve"><value>Sınav şu anda başlatılamaz (zaman aralığı dışında).</value></data>
+  <data name="Msg_ExamNoQuestions" xml:space="preserve"><value>Bu sınavda henüz soru yok.</value></data>
+  <data name="Msg_TimeUp" xml:space="preserve"><value>Süre doldu, cevap kaydedilemedi.</value></data>
+  <data name="Msg_InvalidAnswer" xml:space="preserve"><value>Geçersiz cevap.</value></data>
+  <data name="Msg_QuestionAdded" xml:space="preserve"><value>Soru eklendi.</value></data>
+  <data name="Msg_QuestionUpdated" xml:space="preserve"><value>Soru güncellendi.</value></data>
+  <data name="Msg_QuestionDeleted" xml:space="preserve"><value>Soru silindi.</value></data>
+  <data name="ExamType_Midterm" xml:space="preserve"><value>Vize</value></data>
+  <data name="ExamType_Final" xml:space="preserve"><value>Final</value></data>
+  <data name="ExamType_Quiz" xml:space="preserve"><value>Quiz</value></data>
+  <data name="ExamType_Other" xml:space="preserve"><value>Diğer</value></data>
+</root>

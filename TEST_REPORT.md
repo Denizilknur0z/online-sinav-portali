@@ -1,36 +1,35 @@
 # TEST_REPORT
 
-**Proje:** Online Sınav Portalı (ExamPortal) · **Ortam:** macOS, .NET SDK 7.0.410, SQL Server 2022 (Docker), `http://localhost:5109`
-**Yöntem:** Temiz veritabanında uygulama açıldı; HTTP istekleri `curl` ile, arayüz Orca gömülü tarayıcısı ile denendi.
+**Ortam:** macOS, .NET SDK 7.0.410, SQL Server 2022 (Docker), `http://localhost:5109`
+**Yöntem:** Her turda temiz veritabanı (seed ile) açıldı. HTTP davranışı `curl` ile, arayüz Orca gömülü tarayıcısı ile denendi. Süre aşımı için kontrol amaçlı veritabanındaki `DeadlineAt` değeri geçmişe çekildi.
 
-| # | Test | Sonuç | Kanıt |
-|---|---|---|---|
-| 1 | Migration + Seed (boş DB) | Başarılı | 5 sınav, 25 soru, 3 öğrenci, 6 sonuç oluştu |
-| 2 | Anonim kullanıcı yönetici sayfasına gidince | Başarılı | 302 → /Account/Login |
-| 3 | Admin girişi | Başarılı | 302 → /Dashboard |
-| 4 | Öğrenci girişi | Başarılı | 302 → / |
-| 5 | Yanlış şifre | Başarılı | 200, giriş sayfası tekrar |
-| 6 | Öğrenci yönetici sayfasına girince | Başarılı | 302 → /Account/AccessDenied |
-| 7 | Yönetici sayfaları (Dashboard, Exam, Result, Question, Result/Detail) | Başarılı | Hepsi 200 |
-| 8 | Dashboard sayıları | Başarılı | 5 sınav, 3 aktif, 25 soru, 3 öğrenci, sınav girişi sayısı ve ortalama doğru |
-| 9 | Öğrenci sınava girer, puanlanır | Başarılı | 2 doğru → 40/100; soru soru doğru/yanlış/boş görünür |
-| 10 | Aynı sınava ikinci giriş | Başarılı | Engellendi, sonuçlara yönlendirdi |
-| 11 | Hiç cevap işaretlemeden gönderme | Başarılı | 0 puan, hata yok (ilk denemede 500 verdi, düzeltildi) |
-| 12 | Süresi geçmiş gönderim | Başarılı | Kabul edilmedi |
-| 13 | Başkasının sonucunu açma | Başarılı | 404 |
-| 14 | AJAX aktif/pasif (HTTP) | Başarılı | JSON döner; token'sız istek 400 |
-| 15 | AJAX aktif/pasif (tarayıcıda tıklama) | Başarılı | Buton sayfa yenilenmeden değişti; yenileyince kalıcı |
-| 16 | SignalR yetkisi | Başarılı | Ziyaretçi/öğrenci 302, yönetici 200 |
-| 17 | SignalR canlı bildirim (tarayıcıda) | Başarılı | Panel açıkken öğrenci bitirdi, bildirim anında göründü |
-| 18 | Öğrenci arayüzü ve geri sayım | Başarılı | Kartlar, "Sınava Gir/Sonucu gör" ve sayaç görüldü |
-| 19 | Sınav ekleme / düzenleme / silme | Başarılı | POST → 302; geçersiz ekleme 200 (form tekrar); silinen sınav 404 |
-| 20 | Soru ekleme / düzenleme / silme | Başarılı | POST → 302; geçersiz şık "Z" reddedildi; düzenleme listede göründü |
-| 21 | Sonucu olan sınavı silme | Başarılı | Sınav, soruları ve öğrenci sonuçları birlikte silindi (sonuç sayısı düştü) |
-| 22 | Öğrenci kaydı | Başarılı | Geçerli kayıt 302 + Student rolü; 6 karakterden kısa şifre ve kullanıcı adı çakışması reddedildi |
-| 23 | Çıkış | Başarılı | 302 → /Account/Login, sonra /Dashboard tekrar 302 |
+**Sonuç:** 96 kontrolün 95'i betikte geçti; 1'i (pasif kullanıcının oturumunun düşmesi) aralıklı görünüyordu, ayrıca elle denenip doğrulandı (aşağıdaki notlara bakın).
+
+| Alan | Doğrulananlar |
+|---|---|
+| Giriş / roller | Admin, teacher, student girişi; yanlış şifre reddi; her rol için erişebildiği/erişemediği sayfalar; anonim yönlendirme |
+| Öğretmen sahipliği | İkinci öğretmen arayüzden oluşturuldu; başkasının sınav/soru/sonuç/atama/ders öğrencileri sayfaları 404; başkasının dersine sınav eklenemez; admin tüm sonuçları görür |
+| Atama | Atanmamış öğrenci sınavı göremez ve başlatamaz (404); yayında olmayan sınav başlatılamaz; yalnızca dersin öğrencileri atanabilir |
+| Zaman kuralları | Kapanmış sınav başlatılamaz (deneme satırı oluşmaz); süresi geçen denemede otomatik kayıt 409; süre sonrası gelen cevaplar puanlanmaz |
+| Sunucu denemesi | Başlatınca deneme satırı oluşur; kalan süre sunucudan gelir (≈ süre); ikinci "başlat" aynı denemeye döner |
+| Otomatik kayıt (AJAX) | Cevap kaydı; geçersiz şık 400; başka sınavın sorusu 400; başkasının denemesine kayıt 404; sayfa yenilenince işaretli şık korunur |
+| Çift gönderim | 3 paralel gönderim: tek deneme, tek cevap seti, doğru puan |
+| Puanlama | 20/20 ve geçti; soru başına puan; boş cevap 0 |
+| Sonuç yayımlama | Yayımlanmadan puan görünmez; öğretmen AJAX ile yayımlayınca görünür; doğru cevaplar izin yoksa gizli |
+| Geçmişi koruma | Girişi olan sınavda soru ekleme/düzenleme/silme kapalı; sınav silinemez |
+| Sınav CRUD | Ekleme (bitiş<başlangıç reddi), overposting (IsActive/ResultsPublished forma bağlanmaz), düzenleme, silme |
+| Kullanıcı yönetimi | Öğretmen ekleme, AJAX arama (yalnızca tablo döner), AJAX aktif/pasif, pasif kullanıcının oturumu düşer ve giriş yapamaz |
+| Kayıt | Student rolü verilir; kısa şifre ve aynı kullanıcı adı reddedilir |
+| Seed | 6 kullanıcı, 2 ders, 5 sınav, 25 soru, 6 örnek sonuç; ikinci açılışta çoğalmaz |
+| Tarayıcı | Öğretmen sınav listesi, öğrenci paneli, sınava başlama, şık seçince "Kaydedildi", sayaç geri sayımı, yenileme sonrası cevap ve süre korunması, SignalR: öğrenci bitirince dersin öğretmeninin panelinde bildirim göründü |
+
+## Notlar
+- "Pasif kullanıcının oturumu düşer" kontrolü, girişten 1 saniye geçmeden yapılırsa aralıklı başarısız oluyordu: Identity oturum damgası doğrulaması saniye hassasiyetindedir. 2 saniye beklenince her denemede geçti; gerçek kullanımda sorun yok.
+- Test betiği geliştirme sırasında 3 kez kendi hatalarımdan başarısız oldu (token değişkeni ezilmesi, sqlcmd `-I` bayrağı). Uygulama hatası olarak 2 gerçek hata bulundu ve düzeltildi: öğrenci sınav listesi sorgusu 500 veriyordu (`Include` / `Select` sırası); ekran metinleri kaynak dosyasından okunamıyordu (`ResourcesPath`).
 
 ## Test edilmeyenler
-- **Windows, Visual Studio 2022, LocalDB:** Mac'te yapılamadı, okulda denenmeli.
-- Form ekranlarının (Ekle/Düzenle) görünüşü tarayıcıda incelenmedi; yalnızca HTTP düzeyinde denendi.
-- Süre kontrolü formdaki başlangıç saatine dayanır, istemci değiştirebilir.
-- Tarayıcıda yalnızca Orca gömülü tarayıcısı kullanıldı; Chrome/Edge denenmedi.
+- Windows, Visual Studio 2022, LocalDB (Mac'te yapılamadı; okulda denenmeli).
+- Telefon/tablet görünümü gerçek cihazda denenmedi (yalnızca dar ekran CSS kuralı var).
+- Tarayıcı olarak yalnızca Orca'nın gömülü tarayıcısı kullanıldı.
+- Yönetici (Admin) canlı bildirim almaz; bildirim yalnızca dersin öğretmenine gider. Başka bir öğretmenin paneline gitmediği ayrıca denenmedi.
+- Form ekranlarının (Ekle/Düzenle) görünüşü incelenmedi, yalnızca HTTP düzeyinde denendi.

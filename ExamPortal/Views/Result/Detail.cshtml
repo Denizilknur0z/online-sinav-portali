@@ -1,7 +1,8 @@
 @model Attempt
 @{
     ViewData["Title"] = "Sonuç Detayı";
+    ViewBag.ShowCorrect = true;
 }
 <h2 class="mb-3">Sonuç Detayı</h2>
 <partial name="_AttemptDetail" model="Model" />
-<a class="btn btn-outline-secondary mt-3" asp-action="Index">Sonuçlara dön</a>
+<a class="btn btn-outline-secondary mt-3" asp-action="Index" asp-route-examId="@Model.ExamId">Sonuçlara dön</a>

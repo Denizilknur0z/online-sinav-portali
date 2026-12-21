@@ -1,13 +1,20 @@
 @model Exam
 @{
     ViewData["Title"] = "Sınavı Sil";
+    bool hasAttempts = ViewBag.HasAttempts == true;
 }
 <h2 class="mb-3">Sınavı Sil</h2>
-<div class="alert alert-danger col-lg-7">
-    <strong>@Model.Title</strong> sınavı, @Model.Questions.Count sorusu ve öğrenci sonuçları ile birlikte silinecek. Emin misiniz?
-</div>
-<form asp-action="Delete" method="post">
-    <input type="hidden" asp-for="Id" />
-    <button type="submit" class="btn btn-danger">Evet, Sil</button>
-    <a class="btn btn-outline-secondary" asp-action="Index">Vazgeç</a>
-</form>
+@if (hasAttempts)
+{
+    <div class="alert alert-warning col-lg-7"><strong>@Model.Title</strong> sınavına öğrenci girdiği için silinemez. Sonuçlar korunur; sınavı yayından kaldırabilirsiniz.</div>
+    <a class="btn btn-outline-secondary" asp-action="Index">Geri dön</a>
+}
+else
+{
+    <div class="alert alert-danger col-lg-7"><strong>@Model.Title</strong> sınavı ve @Model.Questions.Count sorusu silinecek. Emin misiniz?</div>
+    <form asp-action="Delete" method="post">
+        <input type="hidden" asp-for="Id" />
+        <button type="submit" class="btn btn-danger">Evet, Sil</button>
+        <a class="btn btn-outline-secondary" asp-action="Index">Vazgeç</a>
+    </form>
+}

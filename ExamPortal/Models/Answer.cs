@@ -1,6 +1,5 @@
 namespace ExamPortal.Models
 {
-    // Öğrencinin bir soruya verdiği cevap
     public class Answer
     {
         public int Id { get; set; }
@@ -8,7 +7,7 @@ namespace ExamPortal.Models
         public Attempt Attempt { get; set; }
         public int QuestionId { get; set; }
         public Question Question { get; set; }
-        public string SelectedOption { get; set; }   // A/B/C/D, boşsa null
+        public string SelectedOption { get; set; }   // A/B/C/D, null if left blank
         public bool IsCorrect { get; set; }
         public int EarnedPoints { get; set; }
     }

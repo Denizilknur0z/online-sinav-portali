@@ -1,0 +1,54 @@
+@model List<Course>
+@{
+    ViewData["Title"] = "Dersler";
+    bool isAdmin = User.IsInRole("Admin");
+}
+
+<div class="d-flex justify-content-between mb-3">
+    <h2>@(isAdmin ? "Dersler" : "Derslerim")</h2>
+    @if (isAdmin)
+    {
+        <div><a class="btn btn-primary btn-sm" asp-action="Add">Yeni Ders</a></div>
+    }
+</div>
+
+<form method="get" class="row mb-3">
+    <div class="col-md-6"><input name="search" value="@ViewBag.Search" class="form-control" placeholder="Ders kodu veya adı ara..." /></div>
+    <div class="col-auto"><button class="btn btn-outline-primary">Ara</button></div>
+</form>
+
+@if (!Model.Any())
+{
+    <div class="alert alert-secondary">Ders bulunamadı.</div>
+}
+else
+{
+    <div class="card shadow-sm table-responsive">
+    <table class="table table-hover align-middle mb-0">
+        <thead><tr><th>Kod</th><th>Ders</th><th>Öğretmen</th><th>Öğrenci</th><th>Durum</th><th></th></tr></thead>
+        <tbody>
+        @foreach (var course in Model)
+        {
+            <tr>
+                <td>@course.Code</td>
+                <td>@course.Name</td>
+                <td>@course.Teacher.FullName</td>
+                <td>@course.Enrollments.Count</td>
+                <td>@if (course.IsArchived) { <span class="badge bg-secondary">Arşiv</span> } else { <span class="badge bg-success">Etkin</span> }</td>
+                <td class="text-end">
+                    <a class="btn btn-outline-primary btn-sm" asp-action="Students" asp-route-id="@course.Id">Öğrenciler</a>
+                    @if (isAdmin)
+                    {
+                        <a class="btn btn-outline-secondary btn-sm" asp-action="Update" asp-route-id="@course.Id">Düzenle</a>
+                        <form asp-action="ToggleArchive" asp-route-id="@course.Id" method="post" class="d-inline"
+                              onsubmit="return confirm('Dersin arşiv durumu değişecek. Emin misiniz?');">
+                            <button class="btn btn-outline-danger btn-sm">@(course.IsArchived ? "Arşivden çıkar" : "Arşivle")</button>
+                        </form>
+                    }
+                </td>
+            </tr>
+        }
+        </tbody>
+    </table>
+    </div>
+}

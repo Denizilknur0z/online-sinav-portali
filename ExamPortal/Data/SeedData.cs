@@ -4,22 +4,30 @@ using Microsoft.AspNetCore.Identity;
 
 namespace ExamPortal.Data
 {
-    // Seed Data: veritabanı boşsa roller, kullanıcılar, sınavlar ve örnek sonuçları ekler.
-    // Her adımdan önce "zaten var mı?" diye bakılır, bu yüzden tekrar eklemez.
+    // Seed data: if the database is empty, adds roles, users, courses, exams and sample results.
+    // Each step first checks whether the data already exists, so it never adds duplicates.
     public static class SeedData
     {
         public static void Run(ApplicationDbContext db, UserManager<ApplicationUser> userManager,
-            RoleManager<IdentityRole> roleManager, string adminPassword, string studentPassword)
+            RoleManager<IdentityRole> roleManager, string adminPassword, string teacherPassword, string studentPassword)
         {
             AddRoles(roleManager);
-            AddUsers(userManager, adminPassword, studentPassword);
-            AddExams(db);
+
+            // Passwords are not written in code; they come from appsettings.Development.json
+            if (string.IsNullOrEmpty(adminPassword) || string.IsNullOrEmpty(teacherPassword) || string.IsNullOrEmpty(studentPassword))
+            {
+                Console.WriteLine("WARNING: AdminPassword, TeacherPassword or StudentPassword setting is missing, sample data was not created. See README.md.");
+                return;
+            }
+
+            AddUsers(userManager, adminPassword, teacherPassword, studentPassword);
+            AddCoursesAndExams(db, userManager);
             AddAttempts(db, userManager);
         }
 
         private static void AddRoles(RoleManager<IdentityRole> roleManager)
         {
-            foreach (var role in new[] { "Admin", "Student" })
+            foreach (var role in new[] { "Admin", "Teacher", "Student" })
             {
                 if (!roleManager.RoleExistsAsync(role).Result)
                 {
@@ -28,19 +36,15 @@ namespace ExamPortal.Data
             }
         }
 
-        private static void AddUsers(UserManager<ApplicationUser> userManager, string adminPassword, string studentPassword)
+        private static void AddUsers(UserManager<ApplicationUser> userManager, string adminPassword, string teacherPassword, string studentPassword)
         {
-            // Şifreler kodda yazmaz, appsettings.Development.json dosyasından gelir
-            if (string.IsNullOrEmpty(adminPassword) || string.IsNullOrEmpty(studentPassword))
-            {
-                Console.WriteLine("UYARI: 'AdminPassword' / 'StudentPassword' ayarı yok, kullanıcılar oluşturulmadı. README.md dosyasına bakın.");
-                return;
-            }
-
-            CreateUser(userManager, "admin", "Sistem Yöneticisi", "0000", adminPassword, "Admin");
-            CreateUser(userManager, "ayse", "Ayşe Yılmaz", "20251129001", studentPassword, "Student");
-            CreateUser(userManager, "mehmet", "Mehmet Kaya", "20251129002", studentPassword, "Student");
-            CreateUser(userManager, "zeynep", "Zeynep Demir", "20251129003", studentPassword, "Student");
+            CreateUser(userManager, "admin", "System Admin", null, adminPassword, "Admin");
+            CreateUser(userManager, "teacher", "Dr. Alan Hall", null, teacherPassword, "Teacher");
+            CreateUser(userManager, "alice", "Alice Johnson", "20251129001", studentPassword, "Student");
+            CreateUser(userManager, "bob", "Bob Smith", "20251129002", studentPassword, "Student");
+            CreateUser(userManager, "carol", "Carol White", "20251129003", studentPassword, "Student");
+            // Not enrolled in any course: used to test the unassigned student behavior
+            CreateUser(userManager, "dave", "Dave Brown", "20251129004", studentPassword, "Student");
         }
 
         private static void CreateUser(UserManager<ApplicationUser> userManager, string userName, string fullName,
@@ -50,62 +54,82 @@ namespace ExamPortal.Data
             {
                 return;
             }
-            // CreateAsync şifreyi otomatik hash'ler (PBKDF2)
-            var user = new ApplicationUser { UserName = userName, FullName = fullName, StudentNumber = studentNumber };
+            // CreateAsync hashes the password automatically (PBKDF2)
+            var user = new ApplicationUser { UserName = userName, FullName = fullName, StudentNumber = studentNumber, IsActive = true };
             if (userManager.CreateAsync(user, password).Result.Succeeded)
             {
                 userManager.AddToRoleAsync(user, role).Wait();
-                // Ad soyad claim olarak cookie'ye girer, menüde göstermek için
-                userManager.AddClaimAsync(user, new System.Security.Claims.Claim("FullName", fullName)).Wait();
             }
         }
 
-        private static void AddExams(ApplicationDbContext db)
+        private static void AddCoursesAndExams(ApplicationDbContext db, UserManager<ApplicationUser> userManager)
         {
-            if (db.Exams.Any())
+            if (db.Courses.Any())
             {
                 return;
             }
 
-            db.Exams.Add(CreateExam("İnternet Programcılığı I - Vize", "ASP.NET Core MVC temel bilgileri.", 20, true,
-                CreateQuestion("MVC kısaltmasındaki M harfi neyi temsil eder?", "Method", "Model", "Module", "Middleware", "B", 20),
-                CreateQuestion("HTML içine C# kodu yazmayı sağlayan söz dizimi hangisidir?", "Razor", "Swagger", "Bootstrap", "JSON", "A", 20),
-                CreateQuestion("Form verisini sunucuya göndermek için hangi HTTP metodu kullanılır?", "GET", "HEAD", "POST", "TRACE", "C", 20),
-                CreateQuestion("ASP.NET Core uygulamasında servisler ve ara katmanlar hangi dosyada ayarlanır?", "Program.cs", "Site.css", "_Layout.cshtml", "launchSettings.json", "A", 20),
-                CreateQuestion("Bootstrap nedir?", "Veritabanı sunucusu", "Programlama dili", "İşletim sistemi", "CSS çerçevesi", "D", 20)));
+            var teacher = userManager.FindByNameAsync("teacher").Result;
+            var students = new[] { "alice", "bob", "carol" }.Select(n => userManager.FindByNameAsync(n).Result).ToList();
 
-            db.Exams.Add(CreateExam("Veritabanı Yönetim Sistemleri - Quiz", "SQL ve ilişkisel veritabanı temelleri.", 30, false,
-                CreateQuestion("Bir tabloda her satırı tekil olarak tanımlayan alana ne denir?", "Primary Key", "Foreign Key", "Index", "View", "A", 10),
-                CreateQuestion("Tabloya yeni kayıt eklemek için hangi SQL komutu kullanılır?", "SELECT", "INSERT INTO", "DELETE", "DROP", "B", 10),
-                CreateQuestion("İki tabloyu birbirine bağlayan sütuna ne denir?", "Trigger", "Index", "Foreign Key", "Schema", "C", 20),
-                CreateQuestion("Bir tablodaki tüm kayıtları getirmek için hangi sorgu kullanılır?", "GET * FROM Students", "SHOW Students", "FIND * IN Students", "SELECT * FROM Students", "D", 30),
-                CreateQuestion("Aşağıdakilerden hangisi bir ilişkisel veritabanı sunucusudur?", "Microsoft SQL Server", "Photoshop", "Google Chrome", "Visual Studio Code", "A", 30)));
+            var web = new Course { Code = "WEB101", Name = "Web Programming I", TeacherId = teacher.Id, Enrollments = new List<CourseEnrollment>() };
+            var sys = new Course { Code = "SYS201", Name = "Databases and Networks", TeacherId = teacher.Id, Enrollments = new List<CourseEnrollment>() };
+            foreach (var student in students)
+            {
+                web.Enrollments.Add(new CourseEnrollment { StudentId = student.Id });
+                sys.Enrollments.Add(new CourseEnrollment { StudentId = student.Id });
+            }
+            db.Courses.AddRange(web, sys);
+            db.SaveChanges();
 
-            db.Exams.Add(CreateExam("Nesne Yönelimli Programlama (C#) - Vize", "Sınıf, nesne, kalıtım ve arayüzler.", 45, true,
-                CreateQuestion("C#'ta bir sınıftan nesne oluşturmak için hangi anahtar kelime kullanılır?", "create", "new", "make", "object", "B", 20),
-                CreateQuestion("Nesne oluşturulurken çalışan, adı sınıfla aynı olan metoda ne denir?", "Destructor", "Interface", "Constructor", "Property", "C", 20),
-                CreateQuestion("Sadece metot imzalarını içeren ve sınıflara sözleşme koyan yapı hangisidir?", "Interface", "Enum", "Struct", "Namespace", "A", 20),
-                CreateQuestion("C#'ta bir sınıfın başka bir sınıftan miras alması hangi işaretle yapılır?", "=>", "::", "//", ":", "D", 20),
-                CreateQuestion("Bir üyeye sadece kendi sınıfı içinden erişilmesini sağlayan erişim belirleyici hangisidir?", "public", "private", "static", "void", "B", 20)));
+            var exams = new List<Exam>
+            {
+                CreateExam(web, "Web Programming I - Midterm", "ASP.NET Core MVC basics.", ExamType.Midterm, 20, true, true,
+                    CreateQuestion("What does the M in MVC stand for?", "Method", "Model", "Module", "Middleware", "B", 20),
+                    CreateQuestion("Which syntax lets you write C# inside HTML?", "Razor", "Swagger", "Bootstrap", "JSON", "A", 20),
+                    CreateQuestion("Which HTTP method is used to send form data to the server?", "GET", "HEAD", "POST", "TRACE", "C", 20),
+                    CreateQuestion("In which file are services and middleware configured in ASP.NET Core?", "Program.cs", "Site.css", "_Layout.cshtml", "launchSettings.json", "A", 20),
+                    CreateQuestion("What is Bootstrap?", "A database server", "A programming language", "An operating system", "A CSS framework", "D", 20)),
+                CreateExam(web, "Object-Oriented Programming (C#) - Midterm", "Classes, objects, inheritance and interfaces.", ExamType.Midterm, 45, true, false,
+                    CreateQuestion("Which keyword creates an object from a class in C#?", "create", "new", "make", "object", "B", 20),
+                    CreateQuestion("What is the method with the same name as the class, run when an object is created?", "Destructor", "Interface", "Constructor", "Property", "C", 20),
+                    CreateQuestion("Which structure contains only method signatures and sets a contract for classes?", "Interface", "Enum", "Struct", "Namespace", "A", 20),
+                    CreateQuestion("Which symbol makes a class inherit from another class in C#?", "=>", "::", "//", ":", "D", 20),
+                    CreateQuestion("Which access modifier allows access only from inside the same class?", "public", "private", "static", "void", "B", 20)),
+                CreateExam(web, "Programming Basics - Quiz", "Variables, loops and conditions.", ExamType.Quiz, 15, true, false,
+                    CreateQuestion("What is the result of 10 % 3?", "0", "1", "3", "3.33", "B", 20),
+                    CreateQuestion("Which structure repeats an operation?", "if", "switch", "for", "return", "C", 20),
+                    CreateQuestion("What is a named memory location that holds data called?", "Operator", "Comment", "Loop", "Variable", "D", 20),
+                    CreateQuestion("What does the int type hold in C#?", "Decimal number", "Text", "Whole number", "Boolean value", "C", 20),
+                    CreateQuestion("Which structure runs different code depending on a condition?", "if - else", "foreach", "while", "break", "A", 20)),
+                CreateExam(sys, "Database Systems - Quiz", "SQL and relational database basics.", ExamType.Quiz, 30, false, false,
+                    CreateQuestion("What is the field that uniquely identifies each row in a table?", "Primary Key", "Foreign Key", "Index", "View", "A", 10),
+                    CreateQuestion("Which SQL command adds a new record to a table?", "SELECT", "INSERT INTO", "DELETE", "DROP", "B", 10),
+                    CreateQuestion("What is the column that links two tables called?", "Trigger", "Index", "Foreign Key", "Schema", "C", 20),
+                    CreateQuestion("Which query returns all records of a table?", "GET * FROM Students", "SHOW Students", "FIND * IN Students", "SELECT * FROM Students", "D", 30),
+                    CreateQuestion("Which of these is a relational database server?", "Microsoft SQL Server", "Photoshop", "Google Chrome", "Visual Studio Code", "A", 30)),
+                CreateExam(sys, "Computer Networks - Final", "Basic networking concepts and protocols.", ExamType.Final, 60, false, false,
+                    CreateQuestion("What is the default port of the HTTP protocol?", "21", "25", "80", "3306", "C", 20),
+                    CreateQuestion("Which system translates domain names to IP addresses?", "DNS", "DHCP", "FTP", "SMTP", "A", 20),
+                    CreateQuestion("Which protocol carries web traffic securely, encrypted?", "FTP", "HTTPS", "Telnet", "POP3", "B", 20),
+                    CreateQuestion("What does a router do?", "Backs up files", "Designs web pages", "Removes viruses", "Forwards packets between different networks", "D", 20),
+                    CreateQuestion("How many bits does an IPv4 address have?", "32", "16", "64", "128", "A", 20))
+            };
+            db.Exams.AddRange(exams);
+            db.SaveChanges();
 
-            db.Exams.Add(CreateExam("Bilgisayar Ağları - Final", "Temel ağ kavramları ve protokoller.", 60, false,
-                CreateQuestion("HTTP protokolünün varsayılan port numarası kaçtır?", "21", "25", "80", "3306", "C", 20),
-                CreateQuestion("Alan adlarını IP adreslerine çeviren sisteme ne denir?", "DNS", "DHCP", "FTP", "SMTP", "A", 20),
-                CreateQuestion("Web trafiğini şifreleyerek ileten güvenli protokol hangisidir?", "FTP", "HTTPS", "Telnet", "POP3", "B", 20),
-                CreateQuestion("Router (yönlendirici) ne işe yarar?", "Dosyaları yedekler", "Web sayfası tasarlar", "Virüs temizler", "Farklı ağlar arasında paketleri yönlendirir", "D", 20),
-                CreateQuestion("IPv4 adresi kaç bitten oluşur?", "32", "16", "64", "128", "A", 20)));
-
-            db.Exams.Add(CreateExam("Algoritma ve Programlamaya Giriş - Quiz", "Değişkenler, döngüler ve koşullar.", 15, true,
-                CreateQuestion("10 % 3 işleminin sonucu kaçtır?", "0", "1", "3", "3,33", "B", 20),
-                CreateQuestion("Bir işlemi tekrar tekrar yapmak için hangi yapı kullanılır?", "if", "switch", "for", "return", "C", 20),
-                CreateQuestion("Programda veri tutan, adı olan bellek alanına ne denir?", "Operatör", "Yorum satırı", "Döngü", "Değişken", "D", 20),
-                CreateQuestion("C#'ta int veri tipi neyi tutar?", "Ondalıklı sayı", "Metin", "Tam sayı", "Mantıksal değer", "C", 20),
-                CreateQuestion("Bir koşula göre farklı kod çalıştırmak için hangi yapı kullanılır?", "if - else", "foreach", "while", "break", "A", 20)));
-
+            // Every exam is assigned to the enrolled students of its course
+            foreach (var exam in exams)
+            {
+                foreach (var student in students)
+                {
+                    db.ExamAssignments.Add(new ExamAssignment { ExamId = exam.Id, StudentId = student.Id });
+                }
+            }
             db.SaveChanges();
         }
 
-        // Örnek sonuçlar: raporlar boş görünmesin diye 3 öğrenci iki aktif sınava girmiş sayılır
+        // Sample results: 3 students took the first and the third exam (Alice 5, Bob 4, Carol 2 correct)
         private static void AddAttempts(ApplicationDbContext db, UserManager<ApplicationUser> userManager)
         {
             if (db.Attempts.Any())
@@ -113,60 +137,57 @@ namespace ExamPortal.Data
                 return;
             }
 
-            var repository = new AttemptRepository(db);
-            var exams = db.Exams.Where(e => e.IsActive).OrderBy(e => e.Id).Take(2).ToList();
-            var students = new[] { "ayse", "mehmet", "zeynep" };
+            var attempts = new AttemptRepository(db);
+            var exams = new ExamRepository(db);
+            var examIds = db.Exams.Where(e => e.Title.StartsWith("Web") || e.Title.StartsWith("Programming")).Select(e => e.Id).ToList();
+            var correctCounts = new Dictionary<string, int> { { "alice", 5 }, { "bob", 4 }, { "carol", 2 } };
 
-            for (int s = 0; s < students.Length; s++)
+            foreach (var item in correctCounts)
             {
-                var user = userManager.FindByNameAsync(students[s]).Result;
-                if (user == null)
+                var user = userManager.FindByNameAsync(item.Key).Result;
+                foreach (var examId in examIds)
                 {
-                    continue;
-                }
-                foreach (var exam in exams)
-                {
-                    var examWithQuestions = new ExamRepository(db).GetById(exam.Id);
+                    var exam = exams.GetById(examId);
+                    var attempt = attempts.Start(exam, user.Id);
+                    attempt = attempts.GetById(attempt.Id);
 
-                    // Her öğrenci farklı sayıda doğru yapar: s=0 -> 5, s=1 -> 4, s=2 -> 2 doğru
-                    int correctCount = new[] { 5, 4, 2 }[s];
-                    var selected = new Dictionary<int, string>();
                     int i = 0;
-                    foreach (var question in examWithQuestions.Questions.OrderBy(q => q.Id))
+                    foreach (var question in exam.Questions.OrderBy(q => q.Id))
                     {
-                        selected[question.Id] = i < correctCount ? question.CorrectOption : (question.CorrectOption == "A" ? "B" : "A");
+                        string option = i < item.Value ? question.CorrectOption : (question.CorrectOption == "A" ? "B" : "A");
+                        attempts.SaveAnswer(attempt, question.Id, option);
+                        attempt = attempts.GetById(attempt.Id);
                         i++;
                     }
-                    repository.Submit(user.Id, examWithQuestions, DateTime.Now.AddMinutes(-30 - s * 7), selected);
+                    attempts.Finish(attempt, exam);
                 }
             }
         }
 
-        private static Exam CreateExam(string title, string description, int duration, bool isActive, params Question[] questions)
+        private static Exam CreateExam(Course course, string title, string description, ExamType type, int duration,
+            bool isActive, bool resultsPublished, params Question[] questions)
         {
             return new Exam
             {
+                CourseId = course.Id,
                 Title = title,
                 Description = description,
+                ExamType = type,
+                StartAt = DateTime.UtcNow.AddDays(-1),
+                EndAt = DateTime.UtcNow.AddDays(60),
                 DurationMinutes = duration,
+                PassScore = 50,
                 IsActive = isActive,
-                CreatedAt = DateTime.Now,
+                ResultsPublished = resultsPublished,
+                ShowCorrectAnswers = resultsPublished,
+                CreatedAt = DateTime.UtcNow,
                 Questions = questions.ToList()
             };
         }
 
         private static Question CreateQuestion(string text, string a, string b, string c, string d, string correct, int points)
         {
-            return new Question
-            {
-                Text = text,
-                OptionA = a,
-                OptionB = b,
-                OptionC = c,
-                OptionD = d,
-                CorrectOption = correct,
-                Points = points
-            };
+            return new Question { Text = text, OptionA = a, OptionB = b, OptionC = c, OptionD = d, CorrectOption = correct, Points = points };
         }
     }
 }

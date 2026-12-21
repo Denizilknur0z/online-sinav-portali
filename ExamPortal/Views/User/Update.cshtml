@@ -1,0 +1,23 @@
+@model UserFormViewModel
+@{
+    ViewData["Title"] = "Kullanıcıyı Düzenle";
+}
+<h2 class="mb-3">Kullanıcıyı Düzenle</h2>
+<div class="card shadow-sm col-lg-6"><div class="card-body">
+<form asp-action="Update" method="post">
+    <input type="hidden" asp-for="Id" />
+    <input type="hidden" asp-for="Role" />
+    <input type="hidden" asp-for="UserName" />
+    <div class="mb-3"><label class="form-label">Kullanıcı adı</label><input class="form-control" value="@Model.UserName" disabled /></div>
+    <div class="mb-3"><label asp-for="FullName" class="form-label"></label><input asp-for="FullName" class="form-control" /><span asp-validation-for="FullName" class="text-danger"></span></div>
+    @if (Model.Role == "Student")
+    {
+        <div class="mb-3"><label asp-for="StudentNumber" class="form-label"></label><input asp-for="StudentNumber" class="form-control" /></div>
+    }
+    <button type="submit" class="btn btn-primary">Kaydet</button>
+    <a class="btn btn-outline-secondary" asp-action="Index">Vazgeç</a>
+</form>
+</div></div>
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
