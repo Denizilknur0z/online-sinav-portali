@@ -52,6 +52,9 @@
 - Bulunan ve düzeltilen hatalar: sınav düzenleme formunda tür adı İngilizce (Midterm) görünüyordu ve tarih alanı saniye/milisaniye gösteriyordu; ikisi düzeltildi, tarayıcıda doğrulandı ve form kaydı denendi.
 - Test betiği aynı saniye içi oturum kontrolü yüzünden bir kez aralıklı başarısız oldu (bkz. Notlar); betiğe bekleme eklenince 96/96.
 
+## Seed verisi Türkçeye çevrildi
+Ders, sınav, soru ve kullanıcı adları kullanıcının gördüğü veri olduğu için Türkçe (İnternet Programcılığı I, Veritabanı ve Ağlar, Ayşe Yılmaz...). Kullanıcı adları `ayse`, `mehmet`, `zeynep`, `can`. Değişiklikten sonra 158 kontrolün 158'i yeniden geçti.
+
 ## Notlar
 - "Pasif kullanıcının oturumu düşer" kontrolü, girişten 1 saniye geçmeden yapılırsa aralıklı başarısız oluyordu: Identity oturum damgası doğrulaması saniye hassasiyetindedir. 2 saniye beklenince her denemede geçti; gerçek kullanımda sorun yok.
 - Test betiği geliştirme sırasında 3 kez kendi hatalarımdan başarısız oldu (token değişkeni ezilmesi, sqlcmd `-I` bayrağı). Uygulama hatası olarak 2 gerçek hata bulundu ve düzeltildi: öğrenci sınav listesi sorgusu 500 veriyordu (`Include` / `Select` sırası); ekran metinleri kaynak dosyasından okunamıyordu (`ResourcesPath`).

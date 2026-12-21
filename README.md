@@ -4,7 +4,7 @@ Akdeniz Üniversitesi – İnternet Programcılığı I dersi proje ödevi (Proj
 
 **Teknolojiler:** ASP.NET Core MVC 7.0 (net7.0), Entity Framework Core 7.0.20 (Code-First + Migration), SQL Server, Repository deseni, ASP.NET Core Identity (roller), AutoMapper, SignalR, AJAX (jQuery), Bootstrap 5.
 
-Kod (sınıf, metot, değişken, yorum) İngilizcedir. Ekranda görünen Türkçe metinler `ExamPortal/Resources/SharedResource.resx` dosyasında ve view'lardadır.
+Kod (sınıf, metot, değişken, yorum) İngilizcedir. Kullanıcının gördüğü her şey Türkçedir: arayüz metinleri `ExamPortal/Resources/SharedResource.resx` dosyasında ve view'larda, örnek ders/sınav/soru/kullanıcı verileri `Data/SeedData.cs` içindedir.
 
 ## Roller ve arayüzler
 
@@ -29,7 +29,7 @@ Her kullanıcı profil menüsünden şifresini değiştirebilir. Kendi kendine k
 
 ## Hesaplar ve şifreler
 
-Şifreler **kodda ve GitHub'da yoktur**; Identity bunları PBKDF2 ile hash'leyip saklar. İlk açılışta şu kullanıcılar oluşur: `admin`, `teacher`, `alice`, `bob`, `carol` (derslere kayıtlı), `dave` (hiçbir derse kayıtlı değil).
+Şifreler **kodda ve GitHub'da yoktur**; Identity bunları PBKDF2 ile hash'leyip saklar. İlk açılışta şu kullanıcılar oluşur: `admin`, `teacher`, `ayse`, `mehmet`, `zeynep` (derslere kayıtlı), `can` (hiçbir derse kayıtlı değil).
 
 `ExamPortal/appsettings.Development.example.json` dosyasını `appsettings.Development.json` adıyla kopyalayıp `AdminPassword`, `TeacherPassword`, `StudentPassword` (en az 6 karakter) ve SQL şifresini doldur. Bu dosya `.gitignore` içindedir.
 
