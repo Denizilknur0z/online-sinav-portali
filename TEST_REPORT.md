@@ -43,13 +43,22 @@
 | Soru karıştırma | Aynı öğrenci için sıra yenilemede aynı; iki öğrenci farklı sıra; aynı 5 soru; ekranda numaralar 1..5; form kutusu düzenlemede işaretli; seed'deki OOP sınavında şık ve soru karıştırma açık |
 | Migration | `AddShuffleQuestions` tek sütun ekler |
 
+## Okul öncesi son kontrol
+- GitHub'daki depo temiz klonlandı: `dotnet build` 0 hata, 0 uyarı; net7.0, .NET 8+ API yok; kodda Türkçe karakter yok (yalnızca view'lar, `.resx`, README ve rapor).
+- README adımları izlendi (örnek ayar dosyasından `appsettings.Development.json`): boş veritabanında 3 migration uygulandı, uygulama açıldı.
+- Klon üzerinde 158 kontrolün 158'i geçti (96 + 30 + 32).
+- Seed: yeniden başlatınca kayıtlar çoğalmadı (7 kullanıcı, 2 ders, 6 sınav, 30 soru, 8 deneme, 30 cevap); tüm şifreler hash'li; şifre ayarları eksikken uygulama açılıyor, uyarı yazıyor, kullanıcı oluşturmuyor.
+- Git geçmişi (5 commit) tüm şifreler ve eski `<password-removed>` için tarandı: temiz. Repoda Claude/Serena dosyası, çalışma notu, zip, bin/obj yok.
+- Bulunan ve düzeltilen hatalar: sınav düzenleme formunda tür adı İngilizce (Midterm) görünüyordu ve tarih alanı saniye/milisaniye gösteriyordu; ikisi düzeltildi, tarayıcıda doğrulandı ve form kaydı denendi.
+- Test betiği aynı saniye içi oturum kontrolü yüzünden bir kez aralıklı başarısız oldu (bkz. Notlar); betiğe bekleme eklenince 96/96.
+
 ## Notlar
 - "Pasif kullanıcının oturumu düşer" kontrolü, girişten 1 saniye geçmeden yapılırsa aralıklı başarısız oluyordu: Identity oturum damgası doğrulaması saniye hassasiyetindedir. 2 saniye beklenince her denemede geçti; gerçek kullanımda sorun yok.
 - Test betiği geliştirme sırasında 3 kez kendi hatalarımdan başarısız oldu (token değişkeni ezilmesi, sqlcmd `-I` bayrağı). Uygulama hatası olarak 2 gerçek hata bulundu ve düzeltildi: öğrenci sınav listesi sorgusu 500 veriyordu (`Include` / `Select` sırası); ekran metinleri kaynak dosyasından okunamıyordu (`ResourcesPath`).
 
 ## Test edilmeyenler
 - Windows, Visual Studio 2022, LocalDB (Mac'te yapılamadı; okulda denenmeli).
-- Telefon/tablet görünümü gerçek cihazda denenmedi (yalnızca dar ekran CSS kuralı var).
+- Telefon/tablet görünümü denenmedi: gömülü tarayıcıda pencere daraltılamadı, gerçek cihazda da bakılmadı (yalnızca dar ekran CSS kuralı var).
 - Tarayıcı olarak yalnızca Orca'nın gömülü tarayıcısı kullanıldı.
 - Yönetici (Admin) canlı bildirim almaz; bildirim yalnızca dersin öğretmenine gider. Başka bir öğretmenin paneline gitmediği ayrıca denenmedi.
 - "Şifremi unuttum" (e-postayla sıfırlama) yok; yalnızca oturum açıkken şifre değiştirilebilir.
