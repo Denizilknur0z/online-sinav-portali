@@ -82,10 +82,10 @@ main.wrap-main { padding-block: 28px 64px; }
 .card, .card.shadow-sm { border: 1px solid var(--line); border-radius: var(--r); box-shadow: none !important; background: var(--surface); }
 .shadow-sm { box-shadow: none !important; }
 .table-responsive { border: 1px solid var(--line); border-radius: var(--r); background: var(--surface); }
-.alert { border-radius: var(--r-sm); border: 1px solid var(--line); border-left: 3px solid var(--accent); background: var(--surface-2); color: var(--text); padding: .6rem .9rem; }
-.alert-danger { border-left-color: var(--bad); }
-.alert-warning { border-left-color: var(--warn); }
-.alert-success { border-left-color: var(--ok); }
+.alert { border-radius: var(--r-sm); border: 1px solid #CBD8F2; background: var(--accent-weak); color: var(--text); padding: .6rem .9rem; }
+.alert-danger { border-color: #F0C9C6; background: #FDF1F0; }
+.alert-warning { border-color: #EBD3A5; background: #FBF5E8; }
+.alert-success { border-color: #BFE0CF; background: #EEF8F2; }
 
 /* ---------- Tables ---------- */
 .table { margin-bottom: 0; font-size: .93rem; --bs-table-bg: transparent; }
