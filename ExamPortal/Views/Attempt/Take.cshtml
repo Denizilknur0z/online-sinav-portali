@@ -1,54 +1,79 @@
 @model TakeExamViewModel
 @{
     ViewData["Title"] = Model.Title;
+    ViewData["Paper"] = true;
     int total = Model.Questions.Count;
     int answered = Model.Questions.Count(q => q.Selected != null);
+    int totalPoints = Model.Questions.Sum(q => q.Points);
 }
-
-<div class="exam-bar">
-    <div class="d-flex justify-content-between align-items-center mb-2">
-        <h2 class="h5 mb-0 me-2">@Model.Title</h2>
-        <span class="exam-timer" id="timer"></span>
-    </div>
-    <div class="d-flex align-items-center gap-2 mb-2">
-        <div class="progress flex-grow-1" style="height: 8px;"><div id="progressBar" class="progress-bar" style="width: @(total == 0 ? 0 : answered * 100 / total)%"></div></div>
-        <span class="small text-muted text-nowrap"><span id="answeredCount">@answered</span> / @total cevaplandı</span>
-    </div>
-    <div class="q-nav">
-        @{ int n = 1; }
-        @foreach (var question in Model.Questions)
-        {
-            <a href="#q@(question.Id)" id="nav-@question.Id" class="@(question.Selected != null ? "answered" : "")">@(n++)</a>
-        }
-    </div>
-</div>
 
 <form asp-action="Submit" asp-route-id="@Model.AttemptId" method="post" id="examForm"
       data-remaining="@Model.RemainingSeconds" data-attempt="@Model.AttemptId"
-      data-timer-label="Kalan süre:" data-saving="Kaydediliyor..." data-saved="Kaydedildi"
+      data-saving="Kaydediliyor..." data-saved="Kaydedildi"
       data-failed="Kaydedilemedi (bağlantı sorunu). Sınavı bitirirken tekrar gönderilecek.">
 
-    @{ int number = 1; }
-    @foreach (var question in Model.Questions)
-    {
-        <div class="card question-card mb-3" id="q@(question.Id)">
-            <div class="card-body">
-                <div class="fw-bold mb-2">@(number++). @question.Text <span class="badge bg-secondary">@question.Points puan</span></div>
-                @{ int position = 0; }
-                @foreach (var option in question.Options)
-                {
-                    string label = ((char)('A' + position++)).ToString();
-                    <div class="form-check">
-                        <input class="form-check-input answer-option" type="radio" name="answers[@question.Id]" id="q@(question.Id)@option.Letter"
-                               value="@option.Letter" data-question="@question.Id" checked="@(question.Selected == option.Letter)" />
-                        <label class="form-check-label d-block" for="q@(question.Id)@option.Letter">@label) @option.Text</label>
-                    </div>
-                }
-                <div id="status-@question.Id" class="small mt-1"></div>
-            </div>
+    <div class="takebar">
+        <div class="wrap">
+            <a class="btn" asp-action="Index">← Çık</a>
+            <div class="name">@Model.Title</div>
+            <div class="exam-timer" id="timer" role="timer"></div>
+            <button type="submit" class="btn btn-primary" onclick="return confirm('Sınavı bitirmek istiyor musunuz? Cevaplarınız değiştirilemez.');">Sınavı bitir</button>
         </div>
-    }
-    <button type="submit" class="btn btn-primary mb-4" onclick="return confirm('Sınavı bitirmek istiyor musunuz?');">Sınavı Bitir</button>
+    </div>
+
+    <div class="wrap">
+        <div class="take-grid">
+            <article class="paper">
+                <div class="paper-head">
+                    <div>
+                        <div class="lbl">Akdeniz Üniversitesi · Çevrimiçi Sınav</div>
+                        <h1>@Model.Title</h1>
+                    </div>
+                    <dl class="meta">
+                        <dt>Öğrenci</dt><dd>@User.FindFirst("FullName")?.Value</dd>
+                        <dt>Soru</dt><dd>@total</dd>
+                        <dt>Toplam</dt><dd>@totalPoints puan</dd>
+                    </dl>
+                </div>
+
+                @{ int number = 1; }
+                @foreach (var question in Model.Questions)
+                {
+                    <section class="question-card" id="q@(question.Id)">
+                        <div class="q-no">Soru @(number++) / @total · @question.Points puan</div>
+                        <div class="q-text">@question.Text</div>
+                        <div class="opts">
+                        @{ int position = 0; }
+                        @foreach (var option in question.Options)
+                        {
+                            string label = ((char)('A' + position++)).ToString();
+                            <label class="opt @(question.Selected == option.Letter ? "sel" : "")">
+                                <input class="answer-option" type="radio" name="answers[@question.Id]" value="@option.Letter" data-question="@question.Id" checked="@(question.Selected == option.Letter)" />
+                                <span class="ltr">@label</span><span>@option.Text</span>
+                            </label>
+                        }
+                        </div>
+                        <div id="status-@question.Id" class="save-status"></div>
+                    </section>
+                }
+            </article>
+
+            <aside class="qnav">
+                <div class="lbl">Sorular</div>
+                <div class="qgrid">
+                    @{ int n = 1; }
+                    @foreach (var question in Model.Questions)
+                    {
+                        <a href="#q@(question.Id)" id="nav-@question.Id" class="@(question.Selected != null ? "answered" : "")">@(n++)</a>
+                    }
+                </div>
+                <div class="bar"><i id="progressBar" style="width: @(total == 0 ? 0 : answered * 100 / total)%"></i></div>
+                <div class="mono small"><span id="answeredCount">@answered</span> / @total cevaplandı</div>
+                <div class="legend"><span><b style="background: var(--text)"></b>Cevaplı</span><span><b style="border: 1px solid var(--line)"></b>Boş</span></div>
+                <div class="text-muted small mt-3">Cevaplar otomatik kaydedilir.</div>
+            </aside>
+        </div>
+    </div>
 </form>
 
 @section Scripts {

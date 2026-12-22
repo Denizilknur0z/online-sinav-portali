@@ -7,7 +7,7 @@ var token = $("#antiForgery input[name='__RequestVerificationToken']").val();
 
 function tick() {
     var m = Math.floor(remaining / 60), s = remaining % 60;
-    $("#timer").text(form.data("timer-label") + " " + m + ":" + (s < 10 ? "0" : "") + s)
+    $("#timer").text((m < 10 ? "0" : "") + m + ":" + (s < 10 ? "0" : "") + s)
         .toggleClass("timer-low", remaining <= 60);   // last minute: red
     if (remaining <= 0) { form.submit(); return; }
     remaining--;
@@ -18,21 +18,23 @@ tick();
 // When an option is selected the answer is saved to the server immediately
 $(".answer-option").on("change", function () {
     var radio = $(this);
+    radio.closest(".opts").find(".opt").removeClass("sel");
+    radio.closest(".opt").addClass("sel");
     var status = $("#status-" + radio.data("question"));
-    status.text(form.data("saving")).attr("class", "small text-muted");
+    status.text(form.data("saving")).attr("class", "save-status text-muted");
     $.ajax({
         url: "/Attempt/SaveAnswer",
         type: "POST",
         data: { attemptId: attemptId, questionId: radio.data("question"), option: radio.val() },
         headers: { "RequestVerificationToken": token },
         success: function () {
-            status.text(form.data("saved")).attr("class", "small text-success");
+            status.text(form.data("saved")).attr("class", "save-status good");
             $("#nav-" + radio.data("question")).addClass("answered");
             updateProgress();
         },
         error: function (xhr) {
             var message = xhr.responseJSON && xhr.responseJSON.message ? xhr.responseJSON.message : form.data("failed");
-            status.text(message).attr("class", "small text-danger");
+            status.text(message).attr("class", "save-status bad");
         }
     });
 });
@@ -40,7 +42,7 @@ $(".answer-option").on("change", function () {
 // Progress bar and counter follow the number of answered questions
 function updateProgress() {
     var total = $(".question-card").length;
-    var answered = $(".q-nav a.answered").length;
+    var answered = $(".qgrid a.answered").length;
     $("#answeredCount").text(answered);
     $("#progressBar").css("width", (total === 0 ? 0 : answered * 100 / total) + "%");
 }

@@ -1,72 +1,76 @@
 @model List<StudentExamViewModel>
 @{
-    ViewData["Title"] = "Panelim";
+    ViewData["Title"] = "Sınavlarım";
+    string filter = (string)ViewBag.Filter ?? "all";
     string[] order = { "InProgress", "Open", "Upcoming", "Completed", "Missed" };
-    var titles = new Dictionary<string, string>
-    {
-        { "InProgress", "Devam eden" }, { "Open", "Başlayabileceğin" }, { "Upcoming", "Yaklaşan" },
-        { "Completed", "Tamamlanan" }, { "Missed", "Kapanmış" }
-    };
     var labels = new Dictionary<string, string>
     {
-        { "InProgress", "Devam ediyor" }, { "Open", "Açık" }, { "Upcoming", "Yaklaşıyor" },
+        { "InProgress", "Devam ediyor" }, { "Open", "Açık" }, { "Upcoming", "Yaklaşan" },
         { "Completed", "Tamamlandı" }, { "Missed", "Kapandı" }
     };
-    var finished = Model.Where(m => m.State == "Completed" && m.Attempt.TotalPoints > 0).ToList();
-    string average = finished.Count == 0 ? "-" : "%" + Math.Round(finished.Average(m => m.Attempt.Score * 100.0 / m.Attempt.TotalPoints), 1);
+    Func<StudentExamViewModel, bool> isNow = m => m.State == "Open" || m.State == "InProgress";
+    Func<StudentExamViewModel, bool> isDone = m => m.State == "Completed";
+    Func<StudentExamViewModel, bool> isOther = m => m.State == "Upcoming" || m.State == "Missed";
+    var shown = Model.Where(m => filter == "now" ? isNow(m) : filter == "done" ? isDone(m) : filter == "other" ? isOther(m) : true)
+                     .OrderBy(m => Array.IndexOf(order, m.State)).ToList();
 }
 
-<div class="page-header"><h2>Merhaba, @User.FindFirst("FullName")?.Value</h2></div>
-
-<div class="row g-3 mb-4">
-    <div class="col-6 col-lg-3"><div class="card stat-card stat-primary"><div class="card-body"><div class="stat-label">Başlayabileceğin sınav</div><div class="stat-value">@Model.Count(m => m.State == "Open")</div></div></div></div>
-    <div class="col-6 col-lg-3"><div class="card stat-card stat-warning"><div class="card-body"><div class="stat-label">Devam eden</div><div class="stat-value">@Model.Count(m => m.State == "InProgress")</div></div></div></div>
-    <div class="col-6 col-lg-3"><div class="card stat-card stat-success"><div class="card-body"><div class="stat-label">Tamamlanan</div><div class="stat-value">@Model.Count(m => m.State == "Completed")</div></div></div></div>
-    <div class="col-6 col-lg-3"><div class="card stat-card stat-neutral"><div class="card-body"><div class="stat-label">Ortalama başarı</div><div class="stat-value">@average</div></div></div></div>
+<div class="page-header">
+    <div>
+        <h2>Sınavlarım</h2>
+        <p class="page-sub">Sana atanan sınavlar. Açık olanlara buradan katılabilirsin.</p>
+    </div>
 </div>
 
-@if (!Model.Any())
-{
-    <div class="alert alert-secondary">Sana atanmış sınav yok.</div>
-}
+<div class="filters">
+    <a class="@(filter == "all" ? "active" : "")" href="?filter=all">Tümü<span class="n">@Model.Count</span></a>
+    <a class="@(filter == "now" ? "active" : "")" href="?filter=now">Katılabileceğim<span class="n">@Model.Count(isNow)</span></a>
+    <a class="@(filter == "done" ? "active" : "")" href="?filter=done">Tamamlanan<span class="n">@Model.Count(isDone)</span></a>
+    <a class="@(filter == "other" ? "active" : "")" href="?filter=other">Yaklaşan ve kapanan<span class="n">@Model.Count(isOther)</span></a>
+</div>
 
-@foreach (var state in order)
-{
-    var items = Model.Where(m => m.State == state).ToList();
-    if (!items.Any()) { continue; }
-    <h5 class="mt-4 mb-3">@titles[state]</h5>
-    <div class="row g-3">
-    @foreach (var item in items)
+<div class="list">
+    <div class="row-x head"><div>Sınav</div><div>Tarih aralığı</div><div>Süre</div><div>Durum</div><div></div></div>
+    @if (!shown.Any())
     {
-        <div class="col-md-6 col-xl-4">
-            <div class="card exam-card state-@state h-100">
-                <div class="card-body d-flex flex-column">
-                    <div class="d-flex justify-content-between align-items-start mb-1">
-                        <h5 class="card-title mb-0 me-2">@item.Exam.Title</h5>
-                        <span class="state-badge state-@state">@labels[state]</span>
-                    </div>
-                    <div class="text-muted small">@item.Exam.Course.Name · @L["ExamType_" + item.Exam.ExamType]</div>
-                    <p class="small my-2">
-                        @item.Exam.Questions.Count soru · @item.Exam.DurationMinutes dakika · geçme notu %@item.Exam.PassScore<br />
-                        @item.Exam.StartAt.ToLocalTime().ToString("dd.MM.yyyy HH:mm") - @item.Exam.EndAt.ToLocalTime().ToString("dd.MM.yyyy HH:mm")
-                    </p>
-                    <div class="mt-auto">
-                        @if (state == "Open")
-                        {
-                            <form asp-action="Start" method="post"><input type="hidden" name="examId" value="@item.Exam.Id" /><button class="btn btn-primary btn-sm">Sınava Başla</button></form>
-                        }
-                        else if (state == "InProgress")
-                        {
-                            <form asp-action="Start" method="post"><input type="hidden" name="examId" value="@item.Exam.Id" /><button class="btn btn-warning btn-sm">Devam Et</button></form>
-                        }
-                        else if (state == "Completed")
-                        {
-                            <a class="btn btn-outline-secondary btn-sm" asp-action="Result" asp-route-id="@item.Attempt.Id">Sonucu gör</a>
-                        }
-                    </div>
-                </div>
+        <div class="row-x"><div class="course">
+            @if (Model.Any()) { <text>Bu filtrede sınav yok.</text> } else { <text>Sana atanmış sınav yok.</text> }
+        </div></div>
+    }
+    @foreach (var item in shown)
+    {
+        <div class="row-x">
+            <div class="title-cell">
+                <div class="title">@item.Exam.Title</div>
+                <div class="course">@item.Exam.Course.Name · @L["ExamType_" + item.Exam.ExamType]</div>
+            </div>
+            <div class="when">@item.Exam.StartAt.ToLocalTime().ToString("dd.MM.yyyy") – @item.Exam.EndAt.ToLocalTime().ToString("dd.MM.yyyy")</div>
+            <div class="dur mono">@item.Exam.DurationMinutes dk</div>
+            <div class="state">
+                <span class="st"><i class="dot s-@item.State"></i>@labels[item.State]</span>
+                @if (item.State == "Completed" && item.Attempt.TotalPoints > 0 && item.Exam.ResultsPublished)
+                {
+                    <span class="sub">@item.Attempt.Score / @item.Attempt.TotalPoints</span>
+                }
+                else if (item.State == "Completed")
+                {
+                    <span class="sub">Sonuç bekleniyor</span>
+                }
+            </div>
+            <div class="go">
+                @if (item.State == "Open")
+                {
+                    <form asp-action="Start" method="post"><input type="hidden" name="examId" value="@item.Exam.Id" /><button class="btn btn-primary btn-sm">Katıl</button></form>
+                }
+                else if (item.State == "InProgress")
+                {
+                    <form asp-action="Start" method="post"><input type="hidden" name="examId" value="@item.Exam.Id" /><button class="btn btn-primary btn-sm">Devam et</button></form>
+                }
+                else if (item.State == "Completed")
+                {
+                    <a class="btn btn-sm" asp-action="Result" asp-route-id="@item.Attempt.Id">Sonucu gör</a>
+                }
             </div>
         </div>
     }
-    </div>
-}
+</div>

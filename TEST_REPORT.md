@@ -55,14 +55,16 @@
 ## Seed verisi Türkçeye çevrildi
 Ders, sınav, soru ve kullanıcı adları kullanıcının gördüğü veri olduğu için Türkçe (İnternet Programcılığı I, Veritabanı ve Ağlar, Ayşe Yılmaz...). Kullanıcı adları `ayse`, `mehmet`, `zeynep`, `can`. Değişiklikten sonra 158 kontrolün 158'i yeniden geçti.
 
-## Arayüz yenileme (ortak tasarım dili)
-Backend değişmedi; eski 158 kontrol yeniden 158/158 geçti.
+## Arayüz yenileme (Sharp & Intuitive tasarım)
+Backend değişmedi (yalnızca öğrenci listesine `filter` parametresi eklendi). 158 kontrolün 158'i geçti; eski işaretlemeye bağlı 3 test metni (şık harfi, soru numarası, "Toplam puan") yeni işaretlemeye göre güncellendi.
 | Alan | Doğrulananlar (tarayıcıda) |
 |---|---|
-| Rol panelleri | Öğrenci: kenar menü, 4 sayı kartı, durum rozetli sınav kartları; Öğretmen: kenar menü ve 5 sayı kartı; canlı bildirim yeni panelde çalışıyor |
-| Sınav ekranı | Sayaç geri sayıyor; 2 cevapta ilerleme çubuğu %40 ve "2 / 5"; numaralı gezgin cevaplananları boyuyor; gezgine tıklayınca ilgili soruya gidiyor; çubuk kaydırınca tepede kalıyor ve soruyu örtmüyor |
-| Duyarlılık | 1280, 820 (tablet) ve 390 px (telefon) genişlikte sayfa yatay kaymıyor; telefonda "Menü" düğmesi menüyü açıyor; geniş sınav tablosu kendi içinde kayıyor |
-| Bulunan hata | Gövdesiz POST ile sınav gönderimi 500 veriyordu (`Request.Form` içerik tipi yok); `HasFormContentType` kontrolü eklendi, 302 döndüğü ve bildirimin geldiği doğrulandı |
+| Üst çubuk | Her rol kendi sekmelerini görüyor; aktif sekme altı çizili |
+| Öğrenci listesi | Durum noktaları, filtre sekmeleri ve sayaçlar, Katıl / Sonucu gör; atanmış sınav yokken "Sana atanmış sınav yok." |
+| Sınav kâğıdı | Süre sayacı geri sayıyor, cevap AJAX ile kaydediliyor ("Kaydedildi"), gezgin ve ilerleme çizgisi güncelleniyor |
+| Öğretmen / yönetici | Sınav, sonuç, atama, ders ve kullanıcı ekranları aynı stilde; kartlar özet satırına çevrildi |
+| Duyarlılık | 1280 ve 390 px'te sayfa yatay kaymıyor; telefonda sınav gezgini kâğıdın üstüne geçiyor |
+| Test edilmeyen | Gerçek telefon/tablet, Chrome-Edge-Safari, Windows, Visual Studio 2022. Yazı tipleri internet gerektirir |
 
 ## Notlar
 - "Pasif kullanıcının oturumu düşer" kontrolü, girişten 1 saniye geçmeden yapılırsa aralıklı başarısız oluyordu: Identity oturum damgası doğrulaması saniye hassasiyetindedir. 2 saniye beklenince her denemede geçti; gerçek kullanımda sorun yok.

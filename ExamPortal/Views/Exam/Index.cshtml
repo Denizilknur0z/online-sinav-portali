@@ -8,13 +8,13 @@
     <h2>Sınavlar</h2>
     @if (isTeacher)
     {
-        <div><a class="btn btn-primary btn-sm" asp-action="Add">Yeni Sınav</a></div>
+        <a class="btn btn-primary" asp-action="Add">Yeni sınav</a>
     }
 </div>
 
-<form method="get" class="row mb-3">
-    <div class="col-md-6"><input name="search" value="@ViewBag.Search" class="form-control" placeholder="Sınav veya ders ara..." /></div>
-    <div class="col-auto"><button class="btn btn-outline-primary">Ara</button></div>
+<form method="get" class="d-flex gap-2 mb-3">
+    <input name="search" value="@ViewBag.Search" class="form-control" style="max-width: 320px;" placeholder="Sınav veya ders ara" aria-label="Ara" />
+    <button class="btn">Ara</button>
 </form>
 
 @if (!Model.Items.Any())
@@ -23,20 +23,19 @@
 }
 else
 {
-    <div class="card shadow-sm table-responsive">
+    <div class="table-responsive">
     <table class="table table-hover align-middle mb-0">
         <thead>
-            <tr><th>Sınav</th><th>Tür</th><th>Zaman aralığı</th><th>Süre</th><th>Soru / Puan</th><th>Yayın</th><th>Sonuçlar</th><th></th></tr>
+            <tr><th>Sınav</th><th>Tarih aralığı</th><th class="text-end">Süre</th><th class="text-end">Soru</th><th>Yayın</th><th>Sonuçlar</th><th></th></tr>
         </thead>
         <tbody>
         @foreach (var exam in Model.Items)
         {
             <tr>
-                <td>@exam.Title<div class="small text-muted">@exam.CourseName</div></td>
-                <td>@L["ExamType_" + exam.ExamType]</td>
-                <td class="small">@exam.StartAt.ToString("dd.MM.yyyy HH:mm")<br />@exam.EndAt.ToString("dd.MM.yyyy HH:mm")</td>
-                <td>@exam.DurationMinutes dk</td>
-                <td>@exam.QuestionCount / @exam.TotalPoints</td>
+                <td style="min-width: 220px;"><span class="fw-semibold">@exam.Title</span><div class="small text-muted">@exam.CourseName · @L["ExamType_" + exam.ExamType]</div></td>
+                <td class="mono small text-muted text-nowrap">@exam.StartAt.ToString("dd.MM.yyyy") – @exam.EndAt.ToString("dd.MM.yyyy")</td>
+                <td class="mono text-end text-nowrap">@exam.DurationMinutes dk</td>
+                <td class="mono text-end text-nowrap" title="Toplam @exam.TotalPoints puan">@exam.QuestionCount</td>
                 <td>
                     @if (isTeacher)
                     {
@@ -45,7 +44,7 @@ else
                     }
                     else
                     {
-                        <span class="badge @(exam.IsActive ? "bg-success" : "bg-secondary")">@(exam.IsActive ? "Yayında" : "Taslak")</span>
+                        <span class="badge @(exam.IsActive ? "bg-primary" : "bg-secondary")">@(exam.IsActive ? "Yayında" : "Taslak")</span>
                     }
                 </td>
                 <td>
@@ -60,14 +59,19 @@ else
                     }
                 </td>
                 <td class="text-end text-nowrap">
-                    <a class="btn btn-outline-primary btn-sm" asp-controller="Result" asp-action="Index" asp-route-examId="@exam.Id">Sonuçlar</a>
+                    <a class="link-action" asp-controller="Result" asp-action="Index" asp-route-examId="@exam.Id">Sonuçlar</a>
                     @if (isTeacher)
                     {
-                        <a class="btn btn-outline-primary btn-sm" asp-controller="Question" asp-action="Index" asp-route-examId="@exam.Id">Sorular</a>
-                        <a class="btn btn-outline-primary btn-sm" asp-action="Assign" asp-route-id="@exam.Id">Ata</a>
-                        <a class="btn btn-outline-secondary btn-sm" asp-action="Update" asp-route-id="@exam.Id">Düzenle</a>
-                        <form asp-action="Copy" asp-route-id="@exam.Id" method="post" class="d-inline"><button class="btn btn-outline-secondary btn-sm">Kopyala</button></form>
-                        <a class="btn btn-outline-danger btn-sm" asp-action="Delete" asp-route-id="@exam.Id">Sil</a>
+                        <a class="link-action" asp-controller="Question" asp-action="Index" asp-route-examId="@exam.Id">Sorular</a>
+                        <a class="link-action" asp-action="Assign" asp-route-id="@exam.Id">Ata</a>
+                        <div class="dropdown d-inline-block">
+                            <button class="link-action text-muted dropdown-toggle-none" type="button" data-bs-toggle="dropdown" aria-label="Diğer işlemler">Diğer</button>
+                            <div class="dropdown-menu dropdown-menu-end">
+                                <a class="dropdown-item" asp-action="Update" asp-route-id="@exam.Id">Düzenle</a>
+                                <form asp-action="Copy" asp-route-id="@exam.Id" method="post"><button class="dropdown-item">Kopyala</button></form>
+                                <a class="dropdown-item text-danger" asp-action="Delete" asp-route-id="@exam.Id">Sil</a>
+                            </div>
+                        </div>
                     }
                 </td>
             </tr>

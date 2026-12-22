@@ -5,17 +5,17 @@
 
 <div class="page-header">
     <h2>@Model.Exam.Title - Sonuçlar</h2>
-    <a class="btn btn-outline-secondary btn-sm align-self-start" asp-controller="Exam" asp-action="Index">Sınavlara dön</a>
+    <a class="btn" asp-controller="Exam" asp-action="Index">← Sınavlar</a>
 </div>
 
-<div class="row mb-3">
-    <div class="col-6 col-md-3 mb-2"><div class="card shadow-sm"><div class="card-body"><div class="text-muted">Katılan</div><div class="fs-3">@Model.Submitted.Count</div></div></div></div>
-    <div class="col-6 col-md-3 mb-2"><div class="card shadow-sm"><div class="card-body"><div class="text-muted">Ortalama puan</div><div class="fs-3">@Model.Average</div></div></div></div>
-    <div class="col-6 col-md-3 mb-2"><div class="card shadow-sm"><div class="card-body"><div class="text-muted">En düşük / en yüksek</div><div class="fs-3">@Model.Min / @Model.Max</div></div></div></div>
-    <div class="col-6 col-md-3 mb-2"><div class="card shadow-sm"><div class="card-body"><div class="text-muted">Geçme oranı</div><div class="fs-3">%@Model.PassRate</div></div></div></div>
+<div class="summary">
+    <span>Katılan <b>@Model.Submitted.Count</b></span>
+    <span>Ortalama <b>@Model.Average</b></span>
+    <span>En düşük / en yüksek <b>@Model.Min / @Model.Max</b></span>
+    <span>Geçme oranı <b>%@Model.PassRate</b></span>
 </div>
 
-<h5>Katılanlar</h5>
+<h5 class="mb-2">Katılanlar</h5>
 @if (!Model.Submitted.Any())
 {
     <div class="alert alert-secondary">Henüz sınavı bitiren öğrenci yok.</div>

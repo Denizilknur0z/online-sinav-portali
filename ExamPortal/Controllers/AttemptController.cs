@@ -34,7 +34,7 @@ namespace ExamPortal.Controllers
         }
 
         // Upcoming, open, in-progress, completed and missed exams
-        public IActionResult Index()
+        public IActionResult Index(string filter)
         {
             var userId = _userManager.GetUserId(User);
             var now = DateTime.UtcNow;
@@ -58,6 +58,7 @@ namespace ExamPortal.Controllers
 
                 list.Add(new StudentExamViewModel { Exam = exam, Attempt = attempt, State = state });
             }
+            ViewBag.Filter = filter;
             return View(list);
         }
 

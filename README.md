@@ -18,11 +18,12 @@ Her kullanıcı profil menüsünden şifresini değiştirebilir. Kendi kendine k
 
 ## Arayüz
 
-Ortak tasarım dili `wwwroot/css/site.css` dosyasındadır (taş beyazı palet, düz kartlar, tek tablo/buton stili; gradient, animasyon ve süs ikonu yok). Bootstrap 5 korunur.
-- Her rolün kendi paneli ve kenar menüsü vardır: Yönetici (kullanıcı, ders, sınav), Öğretmen (kendi ders ve sınavları), Öğrenci (sayılar ve sınav kartları).
-- Sınav durumları her ekranda aynı renktedir: Açık (mavi), Devam ediyor (turuncu), Yaklaşıyor (turkuaz), Tamamlandı (yeşil), Kapandı (gri).
-- Sınav ekranında kalan süre sayacı (son dakika kırmızı), ilerleme çubuğu, numaralı soru gezgini ve sabit üst çubuk vardır.
-- Telefonda kenar menü "Menü" düğmesiyle açılır, tablolar kendi içinde kayar.
+Tasarım yönü "Sharp & Intuitive": beyaz yüzeyler, tek vurgu rengi, ince kenarlıklar, 4-6 px köşe. Ortak tasarım dili `wwwroot/css/site.css` dosyasındadır; view'lardaki Bootstrap sınıfları bu dosyada yeniden stillenir. Gradient, koyu tema, dashboard kartı ve hap rozet yoktur. Bootstrap 5 ve jQuery korunur. Yazı tipleri (Inter, Inter Tight, JetBrains Mono) Google Fonts'tan yüklenir; internet yoksa sistem yazı tipine düşer.
+- Üst çubukta role göre sekmeler vardır: Öğrenci (Sınavlarım), Öğretmen (Kontrol Paneli, Sınavlar, Derslerim), Yönetici (ayrıca Kullanıcılar).
+- Öğrenci ana sayfası doğrudan sınav listesidir: ad, ders, tarih, süre, durum ve Katıl butonu. Filtre sekmeleri vardır.
+- Sınav durumları her ekranda aynı renkte nokta ve metinle gösterilir: Açık (mavi), Devam ediyor (turuncu), Yaklaşan (boş daire), Tamamlandı (yeşil), Kapandı (gri).
+- Sınav ekranı bir sınav kâğıdı gibidir: sade üst çubuk, kalan süre (son dakika kırmızı), soru metni, şıklar, numaralı soru gezgini ve ilerleme çizgisi.
+- Sayfa genel ölçeği %90'dır (`body { zoom: .9 }`). Telefonda üst menü kaydırılabilir, tablolar kendi içinde kayar.
 
 ## Sınav akışı
 

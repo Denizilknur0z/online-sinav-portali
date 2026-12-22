@@ -2,29 +2,24 @@
 @{
     bool showCorrect = ViewBag.ShowCorrect == true;
 }
-<div class="card shadow-sm mb-3">
-    <div class="card-body">
-        <div><strong>Sınav:</strong> @Model.Exam.Title</div>
-        <div><strong>Öğrenci:</strong> @Model.User.FullName (@Model.User.StudentNumber)</div>
-        <div><strong>Teslim:</strong> @Model.SubmittedAt?.ToLocalTime().ToString("dd.MM.yyyy HH:mm")</div>
-        <div class="fs-5 mt-2">
-            <strong>Toplam puan:</strong> @Model.Score / @Model.TotalPoints
-            @if (Model.Passed) { <span class="badge bg-success">Geçti</span> } else { <span class="badge bg-danger">Kaldı</span> }
-        </div>
-    </div>
+<div class="score">
+    <span class="lbl">Toplam puan</span>
+    <span class="big">@Model.Score / @Model.TotalPoints</span>
+    @if (Model.Passed) { <span class="good fw-semibold">Geçti</span> } else { <span class="bad fw-semibold">Kaldı</span> }
+    <span class="text-muted">@Model.Exam.Title · @Model.User.FullName (@Model.User.StudentNumber) · Teslim: @Model.SubmittedAt?.ToLocalTime().ToString("dd.MM.yyyy HH:mm")</span>
 </div>
 
-<div class="card shadow-sm table-responsive">
+<div class="table-responsive">
 <table class="table align-middle mb-0">
     <thead><tr><th>Soru</th><th>Verilen cevap</th>@if (showCorrect) { <th>Doğru cevap</th> }<th>Puan</th></tr></thead>
     <tbody>
     @foreach (var answer in Model.Answers.OrderBy(a => a.QuestionId))
     {
-        <tr class="@(answer.IsCorrect ? "table-success" : "table-danger")">
+        <tr>
             <td>@answer.Question.Text</td>
-            <td>@(answer.SelectedOption == null ? "Boş" : answer.Question.GetOptionText(answer.SelectedOption))</td>
+            <td class="@(answer.SelectedOption == null ? "text-muted" : answer.IsCorrect ? "good" : "bad")">@(answer.SelectedOption == null ? "Boş" : answer.Question.GetOptionText(answer.SelectedOption))</td>
             @if (showCorrect) { <td>@answer.Question.GetOptionText(answer.Question.CorrectOption)</td> }
-            <td>@answer.EarnedPoints / @answer.Question.Points</td>
+            <td class="mono">@answer.EarnedPoints / @answer.Question.Points</td>
         </tr>
     }
     </tbody>

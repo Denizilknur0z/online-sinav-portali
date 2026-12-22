@@ -2,13 +2,14 @@
 @{
     ViewData["Title"] = "Sınav Sonucu";
 }
-<h2>Sınav Sonucu</h2>
+<a class="back" asp-action="Index">← Sınavlarım</a>
+<div class="page-header"><h2>Sınav Sonucu</h2></div>
 @if (ViewBag.Published == true)
 {
     <partial name="_AttemptDetail" model="Model" />
 }
 else
 {
-    <div class="alert alert-info">Sınavınız teslim alındı. Sonuçlar öğretmen tarafından yayımlandığında burada görünecek.</div>
+    <div class="alert">Sınavınız teslim alındı. Sonuçlar öğretmen tarafından yayımlandığında burada görünecek.</div>
 }
-<a class="btn btn-outline-secondary mt-3" asp-action="Index">Sınavlarıma dön</a>
+
