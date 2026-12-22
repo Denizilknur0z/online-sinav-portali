@@ -48,7 +48,7 @@
 - README adımları izlendi (örnek ayar dosyasından `appsettings.Development.json`): boş veritabanında 3 migration uygulandı, uygulama açıldı.
 - Klon üzerinde 158 kontrolün 158'i geçti (96 + 30 + 32).
 - Seed: yeniden başlatınca kayıtlar çoğalmadı (7 kullanıcı, 2 ders, 6 sınav, 30 soru, 8 deneme, 30 cevap); tüm şifreler hash'li; şifre ayarları eksikken uygulama açılıyor, uyarı yazıyor, kullanıcı oluşturmuyor.
-- Git geçmişi (5 commit) tüm şifreler (yönetici, öğretmen, öğrenci, SQL ve eski şifreler) için tarandı: temiz. Repoda Claude/Serena dosyası, çalışma notu, zip, bin/obj yok.
+- Git geçmişi (5 commit) tüm şifreler (yönetici, öğretmen, öğrenci, SQL ve eski şifreler) için tarandı: temiz. Repoda çalışma notu, zip, bin/obj yok.
 - Bulunan ve düzeltilen hatalar: sınav düzenleme formunda tür adı İngilizce (Midterm) görünüyordu ve tarih alanı saniye/milisaniye gösteriyordu; ikisi düzeltildi, tarayıcıda doğrulandı ve form kaydı denendi.
 - Test betiği aynı saniye içi oturum kontrolü yüzünden bir kez aralıklı başarısız oldu (bkz. Notlar); betiğe bekleme eklenince 96/96.
 
