@@ -8,3 +8,6 @@ appsettings.Development.json
 STUDY_GUIDE.md
 ORAL_EXAM.md
 GEREKSINIM_MATRISI.md
+
+# Local passwords
+.env

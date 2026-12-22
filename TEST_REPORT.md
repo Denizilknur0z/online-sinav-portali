@@ -80,3 +80,6 @@ Backend değişmedi (yalnızca öğrenci listesine `filter` parametresi eklendi)
 - Sonuç sayfasındaki öğrenci listeleri (katılan/devam eden/katılmayan) sayfalanmadı.
 - Ders ve sınav listelerinin sayfalama çubuğu tarayıcıda yalnızca kullanıcı listesinde görüldü; diğerleri HTTP ile denendi.
 - Form ekranlarının (Ekle/Düzenle) görünüşü incelenmedi, yalnızca HTTP düzeyinde denendi.
+
+## Örnek katılımlar kaldırıldı
+Başlangıç verisi artık örnek sınav katılımı eklemiyor (sınavlar ve sorular duruyor). Şifreler Git dışındaki yerel `.env` dosyasından okunur; depoda şifre yok.

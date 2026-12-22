@@ -40,7 +40,7 @@ Tasarım yönü "Sharp & Intuitive": beyaz yüzeyler, tek vurgu rengi, ince kena
 
 Şifreler **kodda ve GitHub'da yoktur**; Identity bunları PBKDF2 ile hash'leyip saklar. İlk açılışta şu kullanıcılar oluşur: `admin`, `teacher`, `ayse`, `mehmet`, `zeynep` (derslere kayıtlı), `can` (hiçbir derse kayıtlı değil).
 
-`ExamPortal/appsettings.Development.example.json` dosyasını `appsettings.Development.json` adıyla kopyalayıp `AdminPassword`, `TeacherPassword`, `StudentPassword` (en az 6 karakter) ve SQL şifresini doldur. Bu dosya `.gitignore` içindedir.
+Şifreleri `ExamPortal/.env.example` dosyasını `.env` adıyla kopyalayıp doldurarak ver (`AdminPassword`, `TeacherPassword`, `StudentPassword`, en az 6 karakter). SQL bağlantısı için `appsettings.Development.example.json` dosyasını `appsettings.Development.json` adıyla kopyala. İkisi de `.gitignore` içindedir.
 
 ## Örnek veriler (Seed Data)
 

@@ -8,6 +8,16 @@ using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
 
+// Optional local file ExamPortal/.env (KEY=VALUE per line, not stored in Git): AdminPassword, TeacherPassword, StudentPassword
+var envFile = Path.Combine(builder.Environment.ContentRootPath, ".env");
+if (File.Exists(envFile))
+{
+    var values = File.ReadAllLines(envFile)
+        .Where(line => line.Contains('=') && !line.TrimStart().StartsWith("#"))
+        .ToDictionary(line => line.Split('=')[0].Trim(), line => line.Substring(line.IndexOf('=') + 1).Trim());
+    builder.Configuration.AddInMemoryCollection(values);
+}
+
 // Add MVC. AutoValidateAntiforgeryToken adds CSRF protection to every POST form.
 // UI texts (labels, validation and messages) are read from Resources/SharedResource.resx
 builder.Services.AddLocalization();

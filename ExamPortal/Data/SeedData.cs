@@ -22,7 +22,6 @@ namespace ExamPortal.Data
 
             AddUsers(userManager, adminPassword, teacherPassword, studentPassword);
             AddCoursesAndExams(db, userManager);
-            AddAttempts(db, userManager);
         }
 
         private static void AddRoles(RoleManager<IdentityRole> roleManager)
@@ -130,41 +129,6 @@ namespace ExamPortal.Data
                 }
             }
             db.SaveChanges();
-        }
-
-        // Sample results: 3 students took the first and the third exam (Ayse 5, Mehmet 4, Zeynep 2 correct)
-        private static void AddAttempts(ApplicationDbContext db, UserManager<ApplicationUser> userManager)
-        {
-            if (db.Attempts.Any())
-            {
-                return;
-            }
-
-            var attempts = new AttemptRepository(db);
-            var exams = new ExamRepository(db);
-            var examIds = db.Exams.Where(e => e.Title.StartsWith("İnternet") || e.Title.StartsWith("Algoritma")).Select(e => e.Id).ToList();
-            var correctCounts = new Dictionary<string, int> { { "ayse", 5 }, { "mehmet", 4 }, { "zeynep", 2 } };
-
-            foreach (var item in correctCounts)
-            {
-                var user = userManager.FindByNameAsync(item.Key).Result;
-                foreach (var examId in examIds)
-                {
-                    var exam = exams.GetById(examId);
-                    var attempt = attempts.Start(exam, user.Id);
-                    attempt = attempts.GetById(attempt.Id);
-
-                    int i = 0;
-                    foreach (var question in exam.Questions.OrderBy(q => q.Id))
-                    {
-                        string option = i < item.Value ? question.CorrectOption : (question.CorrectOption == "A" ? "B" : "A");
-                        attempts.SaveAnswer(attempt, question.Id, option);
-                        attempt = attempts.GetById(attempt.Id);
-                        i++;
-                    }
-                    attempts.Finish(attempt, exam);
-                }
-            }
         }
 
         private static Exam CreateExam(Course course, string title, string description, ExamType type, int duration,
